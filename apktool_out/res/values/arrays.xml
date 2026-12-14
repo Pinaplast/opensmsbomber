@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="hints">
+        <item>912 345 67 89</item>
+        <item>50 123 4567</item>
+        <item>29 123 4567</item>
+        <item>172 745317</item>
+        <item>1 202 555 0135</item>
+    </string-array>
+</resources>

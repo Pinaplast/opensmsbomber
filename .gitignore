@@ -1,0 +1,9 @@
+# derived/build junk
+*.db
+__pycache__/
+*.pyc
+work_dex/
+tools/
+*.orig.orig
+# scratch output of local test runs
+runtime_screen.png

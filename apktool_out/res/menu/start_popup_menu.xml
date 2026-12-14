@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:icon="@drawable/baseline_schedule_24" android:id="@id/schedule" android:title="@string/schedule_an_attack" />
+    <item android:icon="@drawable/baseline_water_drop_24" android:id="@id/drip_mode" android:title="@string/drip_mode" />
+</menu>

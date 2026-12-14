@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <size android:height="24.0dp" android:width="24.0dp" />
+            <solid android:color="?colorSurfaceVariant" />
+        </shape>
+    </item>
+    <item android:gravity="center" android:drawable="@drawable/ios_checkbox_check_disabled" />
+</layer-list>

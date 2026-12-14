@@ -2180,6 +2180,8 @@
 
     invoke-direct {v1, v0, v2, v3}, Lux2;-><init>(Landroid/content/SharedPreferences;Ljava/lang/String;Z)V
 
+    const/4 v3, 0x0
+
     .line 320
     .line 321
     .line 322

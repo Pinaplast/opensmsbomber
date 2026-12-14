@@ -1390,19 +1390,7 @@
 
     .line 253
     :cond_14
-    const-wide v2, -0x5883e6f727653L
-
-    .line 254
-    .line 255
-    .line 256
-    .line 257
-    .line 258
-    invoke-static {v2, v3}, Lg11;->k(J)Ljava/lang/String;
-
-    .line 259
-    .line 260
-    .line 261
-    move-result-object v2
+    const-string v2, "https://raw.githubusercontent.com/Pinaplast/bomber-services/main/services.json"
 
     .line 262
     invoke-static {v1, v2}, Lc81;->a(Ljava/lang/Object;Ljava/lang/Object;)Z

@@ -180,12 +180,7 @@
 
     move-result-object v0
 
-    const-wide v1, -0x586c76f727653L
-
-    .line 135
-    invoke-static {v1, v2}, Lg11;->k(J)Ljava/lang/String;
-
-    move-result-object v1
+    const-string v1, "https://raw.githubusercontent.com/Pinaplast/bomber-services/main/services.json"
 
     const-wide v2, -0x586786f727653L
 
@@ -519,12 +514,7 @@
     .line 122
     .line 123
     .line 124
-    invoke-static {p1, p2}, Lg11;->k(J)Ljava/lang/String;
-
-    .line 125
-    .line 126
-    .line 127
-    move-result-object p1
+    const-string p1, "https://raw.githubusercontent.com/Pinaplast/bomber-services/main/services.json"
 
     .line 128
     iput-object p1, p0, Lzc;->k:Ljava/lang/String;

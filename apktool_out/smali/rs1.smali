@@ -273,7 +273,7 @@
     move-result-object p0
 
     .line 119
-    invoke-virtual {v0, p0, v4}, Lyg0;->T(Lxw0;Ljava/lang/String;)V
+    nop
 
     .line 120
     .line 121

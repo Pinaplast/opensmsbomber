@@ -1,179 +1,181 @@
-# Bomber 1.44 (cc.bomber, versionCode 159) — разбор, реклама, сервисы, вирусня
+﻿> **v1.1.0 обновление.** Поверх базового отчёта добавлено: (1) убито story/VPN-промо-окно (s1 case 7, c33); (2) 	elegram_auth по умолчанию вкл.; (3) сервисы грузятся горячо с https://raw.githubusercontent.com/Pinaplast/bomber-services/main/services.json (зашито в zc/xc, сервер override не может); (4) список сервисов вырос до 56 живых эндпоинтов; (5) pipeline.ps1 = validate→sync→build в один шаг.
 
-Объект: `C:\Users\pinaplast\Desktop\bomber rzbor\159.apk` (5 366 140 байт, SHA-256 исходника не менялся; сам APK и `ex/` не изменялись).
-Отчёт собран только статически: APK не запускался, живых запросов к сервисам не делалось.
+# Bomber 1.44 (cc.bomber, versionCode 159) â€” Ñ€Ð°Ð·Ð±Ð¾Ñ€, Ñ€ÐµÐºÐ»Ð°Ð¼Ð°, ÑÐµÑ€Ð²Ð¸ÑÑ‹, Ð²Ð¸Ñ€ÑƒÑÐ½Ñ
+
+ÐžÐ±ÑŠÐµÐºÑ‚: `C:\Users\pinaplast\Desktop\bomber rzbor\159.apk` (5 366 140 Ð±Ð°Ð¹Ñ‚, SHA-256 Ð¸ÑÑ…Ð¾Ð´Ð½Ð¸ÐºÐ° Ð½Ðµ Ð¼ÐµÐ½ÑÐ»ÑÑ; ÑÐ°Ð¼ APK Ð¸ `ex/` Ð½Ðµ Ð¸Ð·Ð¼ÐµÐ½ÑÐ»Ð¸ÑÑŒ).
+ÐžÑ‚Ñ‡Ñ‘Ñ‚ ÑÐ¾Ð±Ñ€Ð°Ð½ Ñ‚Ð¾Ð»ÑŒÐºÐ¾ ÑÑ‚Ð°Ñ‚Ð¸Ñ‡ÐµÑÐºÐ¸: APK Ð½Ðµ Ð·Ð°Ð¿ÑƒÑÐºÐ°Ð»ÑÑ, Ð¶Ð¸Ð²Ñ‹Ñ… Ð·Ð°Ð¿Ñ€Ð¾ÑÐ¾Ð² Ðº ÑÐµÑ€Ð²Ð¸ÑÐ°Ð¼ Ð½Ðµ Ð´ÐµÐ»Ð°Ð»Ð¾ÑÑŒ.
 
 ---
 
 ## 0. TL;DR
 
-| Вопрос | Короткий ответ |
+| Ð’Ð¾Ð¿Ñ€Ð¾Ñ | ÐšÐ¾Ñ€Ð¾Ñ‚ÐºÐ¸Ð¹ Ð¾Ñ‚Ð²ÐµÑ‚ |
 | --- | --- |
-| Как работает | WorkManager `AttackWorker` шлёт HTTP-запросы на регистрационные/OTP-эндпоинты ~290 сайтов, подставляя номер в шаблон; параллельно `WebViewActivity` открывает сайты-цели в WebView с JS-мостом `bomber`, отдающим сгенерированные «фейковые» логин/пароль/ФИО; есть «дрип»-атака по расписанию, прокси и телеметрия в Firebase. |
-| Почему сервисы не работают | Встроенные шаблоны — это замороженные снимки 2022–2024: зашиты протухшие `PHPSESSID`/CSRF/`_ga`/cookie и старые API. Сайты сменили API, ввели капчу/Cloudflare, cookies истекли → 401/403/404. Плюс дефолтный удалённый список `wavteam.github.io/static/services.json` не обновляется, а `assets/services.json` содержит всего 2 сервиса. |
-| Реклама | Не AdMob. Реклама серверная: `Static.advertising` / `advertisingUnmissable` / `AdvertisingOverride` → полноэкранный `m4` и баннер `n4` (плюс story/подписка на канал). Вырезана в smali; собран подписанный APK `work_dex/bomber_1.44_noads_signed.apk`. |
-| Как починить сервисы | Поднять свой JSON-список в формате `RemoteService` и подменить URL `https://wavteam.github.io/static/services.json` (литерал в `zc.smali`) на свой HTTPS-адрес; формат и требования ниже. Альтернатива — обновить `assets/services.json`. |
-| Вирусня? | Не классический вирус: нет скрытой слежки, кражи SMS/паролей, скрытых платежей. Но есть опасные возможности: загрузка и установка `update.apk` с сервера (самообновление — отключено патчем), отправка номера/параметров атаки в Firebase Analytics, WebView с `addJavascriptInterface` и игнорированием ошибок SSL. После патчей — «серый» инструмент, а не троян. |
+| ÐšÐ°Ðº Ñ€Ð°Ð±Ð¾Ñ‚Ð°ÐµÑ‚ | WorkManager `AttackWorker` ÑˆÐ»Ñ‘Ñ‚ HTTP-Ð·Ð°Ð¿Ñ€Ð¾ÑÑ‹ Ð½Ð° Ñ€ÐµÐ³Ð¸ÑÑ‚Ñ€Ð°Ñ†Ð¸Ð¾Ð½Ð½Ñ‹Ðµ/OTP-ÑÐ½Ð´Ð¿Ð¾Ð¸Ð½Ñ‚Ñ‹ ~290 ÑÐ°Ð¹Ñ‚Ð¾Ð², Ð¿Ð¾Ð´ÑÑ‚Ð°Ð²Ð»ÑÑ Ð½Ð¾Ð¼ÐµÑ€ Ð² ÑˆÐ°Ð±Ð»Ð¾Ð½; Ð¿Ð°Ñ€Ð°Ð»Ð»ÐµÐ»ÑŒÐ½Ð¾ `WebViewActivity` Ð¾Ñ‚ÐºÑ€Ñ‹Ð²Ð°ÐµÑ‚ ÑÐ°Ð¹Ñ‚Ñ‹-Ñ†ÐµÐ»Ð¸ Ð² WebView Ñ JS-Ð¼Ð¾ÑÑ‚Ð¾Ð¼ `bomber`, Ð¾Ñ‚Ð´Ð°ÑŽÑ‰Ð¸Ð¼ ÑÐ³ÐµÐ½ÐµÑ€Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð½Ñ‹Ðµ Â«Ñ„ÐµÐ¹ÐºÐ¾Ð²Ñ‹ÐµÂ» Ð»Ð¾Ð³Ð¸Ð½/Ð¿Ð°Ñ€Ð¾Ð»ÑŒ/Ð¤Ð˜Ðž; ÐµÑÑ‚ÑŒ Â«Ð´Ñ€Ð¸Ð¿Â»-Ð°Ñ‚Ð°ÐºÐ° Ð¿Ð¾ Ñ€Ð°ÑÐ¿Ð¸ÑÐ°Ð½Ð¸ÑŽ, Ð¿Ñ€Ð¾ÐºÑÐ¸ Ð¸ Ñ‚ÐµÐ»ÐµÐ¼ÐµÑ‚Ñ€Ð¸Ñ Ð² Firebase. |
+| ÐŸÐ¾Ñ‡ÐµÐ¼Ñƒ ÑÐµÑ€Ð²Ð¸ÑÑ‹ Ð½Ðµ Ñ€Ð°Ð±Ð¾Ñ‚Ð°ÑŽÑ‚ | Ð’ÑÑ‚Ñ€Ð¾ÐµÐ½Ð½Ñ‹Ðµ ÑˆÐ°Ð±Ð»Ð¾Ð½Ñ‹ â€” ÑÑ‚Ð¾ Ð·Ð°Ð¼Ð¾Ñ€Ð¾Ð¶ÐµÐ½Ð½Ñ‹Ðµ ÑÐ½Ð¸Ð¼ÐºÐ¸ 2022â€“2024: Ð·Ð°ÑˆÐ¸Ñ‚Ñ‹ Ð¿Ñ€Ð¾Ñ‚ÑƒÑ…ÑˆÐ¸Ðµ `PHPSESSID`/CSRF/`_ga`/cookie Ð¸ ÑÑ‚Ð°Ñ€Ñ‹Ðµ API. Ð¡Ð°Ð¹Ñ‚Ñ‹ ÑÐ¼ÐµÐ½Ð¸Ð»Ð¸ API, Ð²Ð²ÐµÐ»Ð¸ ÐºÐ°Ð¿Ñ‡Ñƒ/Cloudflare, cookies Ð¸ÑÑ‚ÐµÐºÐ»Ð¸ â†’ 401/403/404. ÐŸÐ»ÑŽÑ Ð´ÐµÑ„Ð¾Ð»Ñ‚Ð½Ñ‹Ð¹ ÑƒÐ´Ð°Ð»Ñ‘Ð½Ð½Ñ‹Ð¹ ÑÐ¿Ð¸ÑÐ¾Ðº `wavteam.github.io/static/services.json` Ð½Ðµ Ð¾Ð±Ð½Ð¾Ð²Ð»ÑÐµÑ‚ÑÑ, Ð° `assets/services.json` ÑÐ¾Ð´ÐµÑ€Ð¶Ð¸Ñ‚ Ð²ÑÐµÐ³Ð¾ 2 ÑÐµÑ€Ð²Ð¸ÑÐ°. |
+| Ð ÐµÐºÐ»Ð°Ð¼Ð° | ÐÐµ AdMob. Ð ÐµÐºÐ»Ð°Ð¼Ð° ÑÐµÑ€Ð²ÐµÑ€Ð½Ð°Ñ: `Static.advertising` / `advertisingUnmissable` / `AdvertisingOverride` â†’ Ð¿Ð¾Ð»Ð½Ð¾ÑÐºÑ€Ð°Ð½Ð½Ñ‹Ð¹ `m4` Ð¸ Ð±Ð°Ð½Ð½ÐµÑ€ `n4` (Ð¿Ð»ÑŽÑ story/Ð¿Ð¾Ð´Ð¿Ð¸ÑÐºÐ° Ð½Ð° ÐºÐ°Ð½Ð°Ð»). Ð’Ñ‹Ñ€ÐµÐ·Ð°Ð½Ð° Ð² smali; ÑÐ¾Ð±Ñ€Ð°Ð½ Ð¿Ð¾Ð´Ð¿Ð¸ÑÐ°Ð½Ð½Ñ‹Ð¹ APK `work_dex/bomber_1.44_noads_signed.apk`. |
+| ÐšÐ°Ðº Ð¿Ð¾Ñ‡Ð¸Ð½Ð¸Ñ‚ÑŒ ÑÐµÑ€Ð²Ð¸ÑÑ‹ | ÐŸÐ¾Ð´Ð½ÑÑ‚ÑŒ ÑÐ²Ð¾Ð¹ JSON-ÑÐ¿Ð¸ÑÐ¾Ðº Ð² Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚Ðµ `RemoteService` Ð¸ Ð¿Ð¾Ð´Ð¼ÐµÐ½Ð¸Ñ‚ÑŒ URL `https://wavteam.github.io/static/services.json` (Ð»Ð¸Ñ‚ÐµÑ€Ð°Ð» Ð² `zc.smali`) Ð½Ð° ÑÐ²Ð¾Ð¹ HTTPS-Ð°Ð´Ñ€ÐµÑ; Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚ Ð¸ Ñ‚Ñ€ÐµÐ±Ð¾Ð²Ð°Ð½Ð¸Ñ Ð½Ð¸Ð¶Ðµ. ÐÐ»ÑŒÑ‚ÐµÑ€Ð½Ð°Ñ‚Ð¸Ð²Ð° â€” Ð¾Ð±Ð½Ð¾Ð²Ð¸Ñ‚ÑŒ `assets/services.json`. |
+| Ð’Ð¸Ñ€ÑƒÑÐ½Ñ? | ÐÐµ ÐºÐ»Ð°ÑÑÐ¸Ñ‡ÐµÑÐºÐ¸Ð¹ Ð²Ð¸Ñ€ÑƒÑ: Ð½ÐµÑ‚ ÑÐºÑ€Ñ‹Ñ‚Ð¾Ð¹ ÑÐ»ÐµÐ¶ÐºÐ¸, ÐºÑ€Ð°Ð¶Ð¸ SMS/Ð¿Ð°Ñ€Ð¾Ð»ÐµÐ¹, ÑÐºÑ€Ñ‹Ñ‚Ñ‹Ñ… Ð¿Ð»Ð°Ñ‚ÐµÐ¶ÐµÐ¹. ÐÐ¾ ÐµÑÑ‚ÑŒ Ð¾Ð¿Ð°ÑÐ½Ñ‹Ðµ Ð²Ð¾Ð·Ð¼Ð¾Ð¶Ð½Ð¾ÑÑ‚Ð¸: Ð·Ð°Ð³Ñ€ÑƒÐ·ÐºÐ° Ð¸ ÑƒÑÑ‚Ð°Ð½Ð¾Ð²ÐºÐ° `update.apk` Ñ ÑÐµÑ€Ð²ÐµÑ€Ð° (ÑÐ°Ð¼Ð¾Ð¾Ð±Ð½Ð¾Ð²Ð»ÐµÐ½Ð¸Ðµ â€” Ð¾Ñ‚ÐºÐ»ÑŽÑ‡ÐµÐ½Ð¾ Ð¿Ð°Ñ‚Ñ‡ÐµÐ¼), Ð¾Ñ‚Ð¿Ñ€Ð°Ð²ÐºÐ° Ð½Ð¾Ð¼ÐµÑ€Ð°/Ð¿Ð°Ñ€Ð°Ð¼ÐµÑ‚Ñ€Ð¾Ð² Ð°Ñ‚Ð°ÐºÐ¸ Ð² Firebase Analytics, WebView Ñ `addJavascriptInterface` Ð¸ Ð¸Ð³Ð½Ð¾Ñ€Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸ÐµÐ¼ Ð¾ÑˆÐ¸Ð±Ð¾Ðº SSL. ÐŸÐ¾ÑÐ»Ðµ Ð¿Ð°Ñ‚Ñ‡ÐµÐ¹ â€” Â«ÑÐµÑ€Ñ‹Ð¹Â» Ð¸Ð½ÑÑ‚Ñ€ÑƒÐ¼ÐµÐ½Ñ‚, Ð° Ð½Ðµ Ñ‚Ñ€Ð¾ÑÐ½. |
 
 ---
 
-## 1. Методика и артефакты
+## 1. ÐœÐµÑ‚Ð¾Ð´Ð¸ÐºÐ° Ð¸ Ð°Ñ€Ñ‚ÐµÑ„Ð°ÐºÑ‚Ñ‹
 
-- `tools/jadx` 1.5.7 (`--show-bad-code`) → `work_dex/jadx/` (6 556 файлов; 47 методов не декомпилировались, показаны заглушки).
-- `tools/apktool.jar` 3.0.3 → `work_dex/apktool_out/` (5 220 smali-файлов, ресурсы, `AndroidManifest.xml`, assets, lib).
-- Расшифровка R8-строк: `g11.k(long)` + `ud3.s(long)` эмулированы на Python; все 11 932 константы расшифрованы → `work_dex/strings_decrypted.tsv`.
-- `bomber_src/` — копия jadx-исходников для graphify; `bomber_src_plain/` — те же исходники с подставленными расшифрованными строками (20 083 замены).
-- graphify (`graphify . --code-only --no-viz` + `cluster-only`) на `bomber_src/` → `bomber_src/graphify-out/graph.json` (36 521 узлов, 100 607 рёбер, 912 сообществ) и `GRAPH_REPORT.md` (63 717 байт).
-- Нативный `libnative-lib.so` разобран по трём ABI → `work_dex/native_fde.md`.
-- Хосты и эндпоинты → `work_dex/HOSTS.md` (330 хостов: 9 своих/инфраструктурных + 322 сайта-цели).
-- Сборка/подпись: `build.ps1` (apktool b → zipalign → apksigner, JDK 21, build-tools 37.0.0).
+- `tools/jadx` 1.5.7 (`--show-bad-code`) â†’ `work_dex/jadx/` (6 556 Ñ„Ð°Ð¹Ð»Ð¾Ð²; 47 Ð¼ÐµÑ‚Ð¾Ð´Ð¾Ð² Ð½Ðµ Ð´ÐµÐºÐ¾Ð¼Ð¿Ð¸Ð»Ð¸Ñ€Ð¾Ð²Ð°Ð»Ð¸ÑÑŒ, Ð¿Ð¾ÐºÐ°Ð·Ð°Ð½Ñ‹ Ð·Ð°Ð³Ð»ÑƒÑˆÐºÐ¸).
+- `tools/apktool.jar` 3.0.3 â†’ `work_dex/apktool_out/` (5 220 smali-Ñ„Ð°Ð¹Ð»Ð¾Ð², Ñ€ÐµÑÑƒÑ€ÑÑ‹, `AndroidManifest.xml`, assets, lib).
+- Ð Ð°ÑÑˆÐ¸Ñ„Ñ€Ð¾Ð²ÐºÐ° R8-ÑÑ‚Ñ€Ð¾Ðº: `g11.k(long)` + `ud3.s(long)` ÑÐ¼ÑƒÐ»Ð¸Ñ€Ð¾Ð²Ð°Ð½Ñ‹ Ð½Ð° Python; Ð²ÑÐµ 11 932 ÐºÐ¾Ð½ÑÑ‚Ð°Ð½Ñ‚Ñ‹ Ñ€Ð°ÑÑˆÐ¸Ñ„Ñ€Ð¾Ð²Ð°Ð½Ñ‹ â†’ `work_dex/strings_decrypted.tsv`.
+- `bomber_src/` â€” ÐºÐ¾Ð¿Ð¸Ñ jadx-Ð¸ÑÑ…Ð¾Ð´Ð½Ð¸ÐºÐ¾Ð² Ð´Ð»Ñ graphify; `bomber_src_plain/` â€” Ñ‚Ðµ Ð¶Ðµ Ð¸ÑÑ…Ð¾Ð´Ð½Ð¸ÐºÐ¸ Ñ Ð¿Ð¾Ð´ÑÑ‚Ð°Ð²Ð»ÐµÐ½Ð½Ñ‹Ð¼Ð¸ Ñ€Ð°ÑÑˆÐ¸Ñ„Ñ€Ð¾Ð²Ð°Ð½Ð½Ñ‹Ð¼Ð¸ ÑÑ‚Ñ€Ð¾ÐºÐ°Ð¼Ð¸ (20 083 Ð·Ð°Ð¼ÐµÐ½Ñ‹).
+- graphify (`graphify . --code-only --no-viz` + `cluster-only`) Ð½Ð° `bomber_src/` â†’ `bomber_src/graphify-out/graph.json` (36 521 ÑƒÐ·Ð»Ð¾Ð², 100 607 Ñ€Ñ‘Ð±ÐµÑ€, 912 ÑÐ¾Ð¾Ð±Ñ‰ÐµÑÑ‚Ð²) Ð¸ `GRAPH_REPORT.md` (63 717 Ð±Ð°Ð¹Ñ‚).
+- ÐÐ°Ñ‚Ð¸Ð²Ð½Ñ‹Ð¹ `libnative-lib.so` Ñ€Ð°Ð·Ð¾Ð±Ñ€Ð°Ð½ Ð¿Ð¾ Ñ‚Ñ€Ñ‘Ð¼ ABI â†’ `work_dex/native_fde.md`.
+- Ð¥Ð¾ÑÑ‚Ñ‹ Ð¸ ÑÐ½Ð´Ð¿Ð¾Ð¸Ð½Ñ‚Ñ‹ â†’ `work_dex/HOSTS.md` (330 Ñ…Ð¾ÑÑ‚Ð¾Ð²: 9 ÑÐ²Ð¾Ð¸Ñ…/Ð¸Ð½Ñ„Ñ€Ð°ÑÑ‚Ñ€ÑƒÐºÑ‚ÑƒÑ€Ð½Ñ‹Ñ… + 322 ÑÐ°Ð¹Ñ‚Ð°-Ñ†ÐµÐ»Ð¸).
+- Ð¡Ð±Ð¾Ñ€ÐºÐ°/Ð¿Ð¾Ð´Ð¿Ð¸ÑÑŒ: `build.ps1` (apktool b â†’ zipalign â†’ apksigner, JDK 21, build-tools 37.0.0).
 
 ---
 
-## 2. Как работает бомбер
+## 2. ÐšÐ°Ðº Ñ€Ð°Ð±Ð¾Ñ‚Ð°ÐµÑ‚ Ð±Ð¾Ð¼Ð±ÐµÑ€
 
-### 2.1. Состав
+### 2.1. Ð¡Ð¾ÑÑ‚Ð°Ð²
 
-- `cc.bomber.BomberApplication` — миграция данных из старого пакета `com.dm.bomber` через `ContentProvider` (`com.dm.bomber.migration`), переподписка старых атак в WorkManager.
-- `cc.bomber.ui.MainActivity` — UI, deep links (`bomber.cc`), локальный обработчик путей `/settings`, `/repositories`, `/ota_update`, `/proxies`, `/story`, `/accept`, `/experiments`, `/enable_feature`, вызов `AttackWorker`.
-- `cc.bomber.worker.AttackWorker` — основной воркер атаки (doWork `e()`).
-- `cc.bomber.worker.DownloadWorker` — загрузка `update.apk` в `getExternalFilesDir("/")` и запуск установщика через FileProvider `cc.bomber.provider` (`application/vnd.android.package-archive`).
-- `cc.bomber.worker.SuggestWorker` + `cc.bomber.service.CallScreeningService` — предложение сервисов/определение звонков, `suggest_api_url` = `https://search-botapi.vercel.app/api/suggest`.
-- `cc.bomber.ui.webview.WebViewActivity` — «браузерная атака»: WebView с JS, DOM storage, cookie, `addJavascriptInterface(..., "bomber")`; игнорирует ошибки SSL (`onReceivedSslError` → proceed); UA Chrome 126; при наличии intent-extra `advertising` добавляет рекламный фрагмент `n4`.
-- `cc.bomber.illegal.FDe` — JNI-обёртка над `libnative-lib.so` (анти-Frida/анти-хук, см. §6).
-- `cc.bomber.migration.MigrationProvider`, `cc.bomber.service.QSTile`, `ContentSizedLiquidGlassView`, `SnowfallView` — вспомогательное.
+- `cc.bomber.BomberApplication` â€” Ð¼Ð¸Ð³Ñ€Ð°Ñ†Ð¸Ñ Ð´Ð°Ð½Ð½Ñ‹Ñ… Ð¸Ð· ÑÑ‚Ð°Ñ€Ð¾Ð³Ð¾ Ð¿Ð°ÐºÐµÑ‚Ð° `com.dm.bomber` Ñ‡ÐµÑ€ÐµÐ· `ContentProvider` (`com.dm.bomber.migration`), Ð¿ÐµÑ€ÐµÐ¿Ð¾Ð´Ð¿Ð¸ÑÐºÐ° ÑÑ‚Ð°Ñ€Ñ‹Ñ… Ð°Ñ‚Ð°Ðº Ð² WorkManager.
+- `cc.bomber.ui.MainActivity` â€” UI, deep links (`bomber.cc`), Ð»Ð¾ÐºÐ°Ð»ÑŒÐ½Ñ‹Ð¹ Ð¾Ð±Ñ€Ð°Ð±Ð¾Ñ‚Ñ‡Ð¸Ðº Ð¿ÑƒÑ‚ÐµÐ¹ `/settings`, `/repositories`, `/ota_update`, `/proxies`, `/story`, `/accept`, `/experiments`, `/enable_feature`, Ð²Ñ‹Ð·Ð¾Ð² `AttackWorker`.
+- `cc.bomber.worker.AttackWorker` â€” Ð¾ÑÐ½Ð¾Ð²Ð½Ð¾Ð¹ Ð²Ð¾Ñ€ÐºÐµÑ€ Ð°Ñ‚Ð°ÐºÐ¸ (doWork `e()`).
+- `cc.bomber.worker.DownloadWorker` â€” Ð·Ð°Ð³Ñ€ÑƒÐ·ÐºÐ° `update.apk` Ð² `getExternalFilesDir("/")` Ð¸ Ð·Ð°Ð¿ÑƒÑÐº ÑƒÑÑ‚Ð°Ð½Ð¾Ð²Ñ‰Ð¸ÐºÐ° Ñ‡ÐµÑ€ÐµÐ· FileProvider `cc.bomber.provider` (`application/vnd.android.package-archive`).
+- `cc.bomber.worker.SuggestWorker` + `cc.bomber.service.CallScreeningService` â€” Ð¿Ñ€ÐµÐ´Ð»Ð¾Ð¶ÐµÐ½Ð¸Ðµ ÑÐµÑ€Ð²Ð¸ÑÐ¾Ð²/Ð¾Ð¿Ñ€ÐµÐ´ÐµÐ»ÐµÐ½Ð¸Ðµ Ð·Ð²Ð¾Ð½ÐºÐ¾Ð², `suggest_api_url` = `https://search-botapi.vercel.app/api/suggest`.
+- `cc.bomber.ui.webview.WebViewActivity` â€” Â«Ð±Ñ€Ð°ÑƒÐ·ÐµÑ€Ð½Ð°Ñ Ð°Ñ‚Ð°ÐºÐ°Â»: WebView Ñ JS, DOM storage, cookie, `addJavascriptInterface(..., "bomber")`; Ð¸Ð³Ð½Ð¾Ñ€Ð¸Ñ€ÑƒÐµÑ‚ Ð¾ÑˆÐ¸Ð±ÐºÐ¸ SSL (`onReceivedSslError` â†’ proceed); UA Chrome 126; Ð¿Ñ€Ð¸ Ð½Ð°Ð»Ð¸Ñ‡Ð¸Ð¸ intent-extra `advertising` Ð´Ð¾Ð±Ð°Ð²Ð»ÑÐµÑ‚ Ñ€ÐµÐºÐ»Ð°Ð¼Ð½Ñ‹Ð¹ Ñ„Ñ€Ð°Ð³Ð¼ÐµÐ½Ñ‚ `n4`.
+- `cc.bomber.illegal.FDe` â€” JNI-Ð¾Ð±Ñ‘Ñ€Ñ‚ÐºÐ° Ð½Ð°Ð´ `libnative-lib.so` (Ð°Ð½Ñ‚Ð¸-Frida/Ð°Ð½Ñ‚Ð¸-Ñ…ÑƒÐº, ÑÐ¼. Â§6).
+- `cc.bomber.migration.MigrationProvider`, `cc.bomber.service.QSTile`, `ContentSizedLiquidGlassView`, `SnowfallView` â€” Ð²ÑÐ¿Ð¾Ð¼Ð¾Ð³Ð°Ñ‚ÐµÐ»ÑŒÐ½Ð¾Ðµ.
 
-Права из манифеста: `INTERNET`, `REQUEST_INSTALL_PACKAGES`, `REQUEST_DELETE_PACKAGES`, `POST_NOTIFICATIONS`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `WAKE_LOCK`, `ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `com.google.android.gms.permission.AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION`, `ACCESS_ADSERVICES_AD_ID`, `BIND_GET_INSTALL_REFERRER_SERVICE`, `cc.bomber.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
+ÐŸÑ€Ð°Ð²Ð° Ð¸Ð· Ð¼Ð°Ð½Ð¸Ñ„ÐµÑÑ‚Ð°: `INTERNET`, `REQUEST_INSTALL_PACKAGES`, `REQUEST_DELETE_PACKAGES`, `POST_NOTIFICATIONS`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `WAKE_LOCK`, `ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `com.google.android.gms.permission.AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION`, `ACCESS_ADSERVICES_AD_ID`, `BIND_GET_INSTALL_REFERRER_SERVICE`, `cc.bomber.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
 
-### 2.2. Поток атаки
+### 2.2. ÐŸÐ¾Ñ‚Ð¾Ðº Ð°Ñ‚Ð°ÐºÐ¸
 
-1. Пользователь вводит номер в `MainActivity`; номер приводится к формату страны (`+7`, `+380`, и т.д.) и ставится задача `AttackWorker` в WorkManager (теги, `task_id` UUID можно отменить).
+1. ÐŸÐ¾Ð»ÑŒÐ·Ð¾Ð²Ð°Ñ‚ÐµÐ»ÑŒ Ð²Ð²Ð¾Ð´Ð¸Ñ‚ Ð½Ð¾Ð¼ÐµÑ€ Ð² `MainActivity`; Ð½Ð¾Ð¼ÐµÑ€ Ð¿Ñ€Ð¸Ð²Ð¾Ð´Ð¸Ñ‚ÑÑ Ðº Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚Ñƒ ÑÑ‚Ñ€Ð°Ð½Ñ‹ (`+7`, `+380`, Ð¸ Ñ‚.Ð´.) Ð¸ ÑÑ‚Ð°Ð²Ð¸Ñ‚ÑÑ Ð·Ð°Ð´Ð°Ñ‡Ð° `AttackWorker` Ð² WorkManager (Ñ‚ÐµÐ³Ð¸, `task_id` UUID Ð¼Ð¾Ð¶Ð½Ð¾ Ð¾Ñ‚Ð¼ÐµÐ½Ð¸Ñ‚ÑŒ).
 2. `AttackWorker.e()`:
-   - Читает настройки (prefs): `repeats` (по умолчанию 1), `chunk_size` (≤ `maxChunkSize` из конфига), `proxy_enabled`, `sms_services`/`calls_services`/`fake_services`, `is_drip_attack`, `drip_attack_ttl/interval/percentage`.
-   - Берёт конфиг `Static` (`qt1.g()`): `updates`, `advertising`, `advertisingUnmissable`, `config`, `attack` (`cc.bomber.api.Attack`: `delayPerService`, `maxChunkSize`, `dripAttackTTL=36`, `dripAttackInterval=3600000`, `dripAttackPercentage=1.0`, `blacklistPatterns`, `blockFakePhoneNumbers`, `blockPatternedPhoneNumbers`, `blockNonMobilePhoneNumbers`, `suggestServiceUrl`, `jsonServicesUrl`), `stories`, `patches`, `fetch`.
-   - Собирает список сервисов `qt1.l(...)`, фильтрует по коду страны (`kn1.i`), по типу SMS/CALL/ALL (`ul2`), применяет чёрные списки и проверки номера (ограничения `7`/`380`, «Restricted phone number detected»).
-   - Генерирует «фейковые креды»: `new yq0(getAssets()).a(hash(country+phone))` — из `assets/usernames.txt` (68 КБ), `passwords.txt` (86 КБ), `male/female_names_rus.txt`, `male_surnames_rus.txt` (246 КБ).
-   - Анти-эмулятор/анти-отладка (см. §2.4).
-   - Цикл по `repeats`: `Collections.shuffle(services)` → чанки по `chunk_size` → на каждый сервис `et2.a(okHttpClient, callback, u72)` (запрос `new yh2(client, new l9(sm2))`), ожидание чанка `CountDownLatch.await(15, SECONDS)`, задержки `delayPerService`. Логи `Attack`, `Starting attack on +`, `Started cycle`, `Attack ended +`.
-   - Прокси: если `proxy_enabled`, `java.net.Authenticator.setDefault(new wf2(list))`, список прокси из prefs `qt1.e()`.
-   - Дрип-атака: если `drip_attack_ttl > 1`, планирует следующий `AttackWorker` через `drip_attack_interval` (минимум 60 000 мс), уменьшает TTL, отбирает случайный процент сервисов.
-   - Отправляет событие Firebase Analytics `attack` с параметрами: `repeats`, `phone_number`, `proxy_enabled`, `proxy_count`, `services_count`, `fake_services`, `chunk_size`, `telegram_auth`, `sms_services`, `calls_services`, `callback_calls`, `is_drip_attack`.
-3. Каждый сервис — наследник `et2` (`a(OkHttpClient, callback, phone)`):
-   - Встроенные классы: `dz2` (92 сервиса), `pa0` (148), `vq` (46), `xr` (3), `la0` (4), `na0` (17), `se1` (2), `bz2` и др. — задают URL, метод, тело (`k02`/`sm2`), headers/cookies и подставляют номер (маска вида `+7 (***) ***-**-**` или `{phone}`/`{full_phone}`).
-   - `ox` — «фейковый» сервис (для `fake_services`).
-   - Удалённые сервисы (`RemoteService`): `id`, `type` (`SMS`/`CALL`/`ALL`), `min_version_code`, `phone_codes`, `requests` (`RemoteRequest`: `method`, `url`, `json`, `params`, `data`, `headers`), а также одноимённые поля верхнего уровня.
-4. Браузерная атака: `WebViewActivity` открывает сайт сервиса в WebView, в JS-мост `bomber` (`addJavascriptInterface(new tl(new u72(country, phone, creds)), "bomber")`) передаются сгенерированные логин/пароль/имя.
-5. Звонки: `CallScreeningService` + `calls_services` (определение номера, `callback_calls`).
+   - Ð§Ð¸Ñ‚Ð°ÐµÑ‚ Ð½Ð°ÑÑ‚Ñ€Ð¾Ð¹ÐºÐ¸ (prefs): `repeats` (Ð¿Ð¾ ÑƒÐ¼Ð¾Ð»Ñ‡Ð°Ð½Ð¸ÑŽ 1), `chunk_size` (â‰¤ `maxChunkSize` Ð¸Ð· ÐºÐ¾Ð½Ñ„Ð¸Ð³Ð°), `proxy_enabled`, `sms_services`/`calls_services`/`fake_services`, `is_drip_attack`, `drip_attack_ttl/interval/percentage`.
+   - Ð‘ÐµÑ€Ñ‘Ñ‚ ÐºÐ¾Ð½Ñ„Ð¸Ð³ `Static` (`qt1.g()`): `updates`, `advertising`, `advertisingUnmissable`, `config`, `attack` (`cc.bomber.api.Attack`: `delayPerService`, `maxChunkSize`, `dripAttackTTL=36`, `dripAttackInterval=3600000`, `dripAttackPercentage=1.0`, `blacklistPatterns`, `blockFakePhoneNumbers`, `blockPatternedPhoneNumbers`, `blockNonMobilePhoneNumbers`, `suggestServiceUrl`, `jsonServicesUrl`), `stories`, `patches`, `fetch`.
+   - Ð¡Ð¾Ð±Ð¸Ñ€Ð°ÐµÑ‚ ÑÐ¿Ð¸ÑÐ¾Ðº ÑÐµÑ€Ð²Ð¸ÑÐ¾Ð² `qt1.l(...)`, Ñ„Ð¸Ð»ÑŒÑ‚Ñ€ÑƒÐµÑ‚ Ð¿Ð¾ ÐºÐ¾Ð´Ñƒ ÑÑ‚Ñ€Ð°Ð½Ñ‹ (`kn1.i`), Ð¿Ð¾ Ñ‚Ð¸Ð¿Ñƒ SMS/CALL/ALL (`ul2`), Ð¿Ñ€Ð¸Ð¼ÐµÐ½ÑÐµÑ‚ Ñ‡Ñ‘Ñ€Ð½Ñ‹Ðµ ÑÐ¿Ð¸ÑÐºÐ¸ Ð¸ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ¸ Ð½Ð¾Ð¼ÐµÑ€Ð° (Ð¾Ð³Ñ€Ð°Ð½Ð¸Ñ‡ÐµÐ½Ð¸Ñ `7`/`380`, Â«Restricted phone number detectedÂ»).
+   - Ð“ÐµÐ½ÐµÑ€Ð¸Ñ€ÑƒÐµÑ‚ Â«Ñ„ÐµÐ¹ÐºÐ¾Ð²Ñ‹Ðµ ÐºÑ€ÐµÐ´Ñ‹Â»: `new yq0(getAssets()).a(hash(country+phone))` â€” Ð¸Ð· `assets/usernames.txt` (68 ÐšÐ‘), `passwords.txt` (86 ÐšÐ‘), `male/female_names_rus.txt`, `male_surnames_rus.txt` (246 ÐšÐ‘).
+   - ÐÐ½Ñ‚Ð¸-ÑÐ¼ÑƒÐ»ÑÑ‚Ð¾Ñ€/Ð°Ð½Ñ‚Ð¸-Ð¾Ñ‚Ð»Ð°Ð´ÐºÐ° (ÑÐ¼. Â§2.4).
+   - Ð¦Ð¸ÐºÐ» Ð¿Ð¾ `repeats`: `Collections.shuffle(services)` â†’ Ñ‡Ð°Ð½ÐºÐ¸ Ð¿Ð¾ `chunk_size` â†’ Ð½Ð° ÐºÐ°Ð¶Ð´Ñ‹Ð¹ ÑÐµÑ€Ð²Ð¸Ñ `et2.a(okHttpClient, callback, u72)` (Ð·Ð°Ð¿Ñ€Ð¾Ñ `new yh2(client, new l9(sm2))`), Ð¾Ð¶Ð¸Ð´Ð°Ð½Ð¸Ðµ Ñ‡Ð°Ð½ÐºÐ° `CountDownLatch.await(15, SECONDS)`, Ð·Ð°Ð´ÐµÑ€Ð¶ÐºÐ¸ `delayPerService`. Ð›Ð¾Ð³Ð¸ `Attack`, `Starting attack on +`, `Started cycle`, `Attack ended +`.
+   - ÐŸÑ€Ð¾ÐºÑÐ¸: ÐµÑÐ»Ð¸ `proxy_enabled`, `java.net.Authenticator.setDefault(new wf2(list))`, ÑÐ¿Ð¸ÑÐ¾Ðº Ð¿Ñ€Ð¾ÐºÑÐ¸ Ð¸Ð· prefs `qt1.e()`.
+   - Ð”Ñ€Ð¸Ð¿-Ð°Ñ‚Ð°ÐºÐ°: ÐµÑÐ»Ð¸ `drip_attack_ttl > 1`, Ð¿Ð»Ð°Ð½Ð¸Ñ€ÑƒÐµÑ‚ ÑÐ»ÐµÐ´ÑƒÑŽÑ‰Ð¸Ð¹ `AttackWorker` Ñ‡ÐµÑ€ÐµÐ· `drip_attack_interval` (Ð¼Ð¸Ð½Ð¸Ð¼ÑƒÐ¼ 60 000 Ð¼Ñ), ÑƒÐ¼ÐµÐ½ÑŒÑˆÐ°ÐµÑ‚ TTL, Ð¾Ñ‚Ð±Ð¸Ñ€Ð°ÐµÑ‚ ÑÐ»ÑƒÑ‡Ð°Ð¹Ð½Ñ‹Ð¹ Ð¿Ñ€Ð¾Ñ†ÐµÐ½Ñ‚ ÑÐµÑ€Ð²Ð¸ÑÐ¾Ð².
+   - ÐžÑ‚Ð¿Ñ€Ð°Ð²Ð»ÑÐµÑ‚ ÑÐ¾Ð±Ñ‹Ñ‚Ð¸Ðµ Firebase Analytics `attack` Ñ Ð¿Ð°Ñ€Ð°Ð¼ÐµÑ‚Ñ€Ð°Ð¼Ð¸: `repeats`, `phone_number`, `proxy_enabled`, `proxy_count`, `services_count`, `fake_services`, `chunk_size`, `telegram_auth`, `sms_services`, `calls_services`, `callback_calls`, `is_drip_attack`.
+3. ÐšÐ°Ð¶Ð´Ñ‹Ð¹ ÑÐµÑ€Ð²Ð¸Ñ â€” Ð½Ð°ÑÐ»ÐµÐ´Ð½Ð¸Ðº `et2` (`a(OkHttpClient, callback, phone)`):
+   - Ð’ÑÑ‚Ñ€Ð¾ÐµÐ½Ð½Ñ‹Ðµ ÐºÐ»Ð°ÑÑÑ‹: `dz2` (92 ÑÐµÑ€Ð²Ð¸ÑÐ°), `pa0` (148), `vq` (46), `xr` (3), `la0` (4), `na0` (17), `se1` (2), `bz2` Ð¸ Ð´Ñ€. â€” Ð·Ð°Ð´Ð°ÑŽÑ‚ URL, Ð¼ÐµÑ‚Ð¾Ð´, Ñ‚ÐµÐ»Ð¾ (`k02`/`sm2`), headers/cookies Ð¸ Ð¿Ð¾Ð´ÑÑ‚Ð°Ð²Ð»ÑÑŽÑ‚ Ð½Ð¾Ð¼ÐµÑ€ (Ð¼Ð°ÑÐºÐ° Ð²Ð¸Ð´Ð° `+7 (***) ***-**-**` Ð¸Ð»Ð¸ `{phone}`/`{full_phone}`).
+   - `ox` â€” Â«Ñ„ÐµÐ¹ÐºÐ¾Ð²Ñ‹Ð¹Â» ÑÐµÑ€Ð²Ð¸Ñ (Ð´Ð»Ñ `fake_services`).
+   - Ð£Ð´Ð°Ð»Ñ‘Ð½Ð½Ñ‹Ðµ ÑÐµÑ€Ð²Ð¸ÑÑ‹ (`RemoteService`): `id`, `type` (`SMS`/`CALL`/`ALL`), `min_version_code`, `phone_codes`, `requests` (`RemoteRequest`: `method`, `url`, `json`, `params`, `data`, `headers`), Ð° Ñ‚Ð°ÐºÐ¶Ðµ Ð¾Ð´Ð½Ð¾Ð¸Ð¼Ñ‘Ð½Ð½Ñ‹Ðµ Ð¿Ð¾Ð»Ñ Ð²ÐµÑ€Ñ…Ð½ÐµÐ³Ð¾ ÑƒÑ€Ð¾Ð²Ð½Ñ.
+4. Ð‘Ñ€Ð°ÑƒÐ·ÐµÑ€Ð½Ð°Ñ Ð°Ñ‚Ð°ÐºÐ°: `WebViewActivity` Ð¾Ñ‚ÐºÑ€Ñ‹Ð²Ð°ÐµÑ‚ ÑÐ°Ð¹Ñ‚ ÑÐµÑ€Ð²Ð¸ÑÐ° Ð² WebView, Ð² JS-Ð¼Ð¾ÑÑ‚ `bomber` (`addJavascriptInterface(new tl(new u72(country, phone, creds)), "bomber")`) Ð¿ÐµÑ€ÐµÐ´Ð°ÑŽÑ‚ÑÑ ÑÐ³ÐµÐ½ÐµÑ€Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð½Ñ‹Ðµ Ð»Ð¾Ð³Ð¸Ð½/Ð¿Ð°Ñ€Ð¾Ð»ÑŒ/Ð¸Ð¼Ñ.
+5. Ð—Ð²Ð¾Ð½ÐºÐ¸: `CallScreeningService` + `calls_services` (Ð¾Ð¿Ñ€ÐµÐ´ÐµÐ»ÐµÐ½Ð¸Ðµ Ð½Ð¾Ð¼ÐµÑ€Ð°, `callback_calls`).
 
-### 2.3. Откуда берутся сервисы (полная цепочка)
+### 2.3. ÐžÑ‚ÐºÑƒÐ´Ð° Ð±ÐµÑ€ÑƒÑ‚ÑÑ ÑÐµÑ€Ð²Ð¸ÑÑ‹ (Ð¿Ð¾Ð»Ð½Ð°Ñ Ñ†ÐµÐ¿Ð¾Ñ‡ÐºÐ°)
 
-`qt1.l(...)` (`bomber_src_plain/.../qt1.java:124-197`) собирает поток из:
+`qt1.l(...)` (`bomber_src_plain/.../qt1.java:124-197`) ÑÐ¾Ð±Ð¸Ñ€Ð°ÐµÑ‚ Ð¿Ð¾Ñ‚Ð¾Ðº Ð¸Ð·:
 
-1. `assets/services.json` — через `ui` (парсинг в `list` для типа `ul2`). В оригинале — **2 сервиса** (`ecco.ru`, `erck.ru`); в пропатченной сборке заменён на кураторский список из **46 живых** (см. §5.6), оригинал лежит рядом как `services.json.orig`.
-2. Встроенные статические списки (всегда в APK): `c4(21)` → `dz2.a` (92), `c4(24)` → `pa0.a` (148), `c4(22)` → `xr.a` (3), `c4(25)` → `vq.a` (46), `c4(23)` → `z63.a` (**23 сервиса Telegram-авторизации**, см. §2.5). Итого ≈312 встроенных шаблонов.
-3. Если включена настройка `remote_services` (по умолчанию **false**): по каждому URL из prefs `remote_services_url` (`Set<String>`) — GET через `it1` → `uy3.h(client, url, type)`. Ошибки пишутся в `remote_services_error`.
-4. Всегда: `j00` (case 4) → `uy3.h(client, qt1.g().e.k, type)`, где `zc.k` = `jsonServicesUrl`, по умолчанию **`https://wavteam.github.io/static/services.json`**.
+1. `assets/services.json` â€” Ñ‡ÐµÑ€ÐµÐ· `ui` (Ð¿Ð°Ñ€ÑÐ¸Ð½Ð³ Ð² `list` Ð´Ð»Ñ Ñ‚Ð¸Ð¿Ð° `ul2`). Ð’ Ð¾Ñ€Ð¸Ð³Ð¸Ð½Ð°Ð»Ðµ â€” **2 ÑÐµÑ€Ð²Ð¸ÑÐ°** (`ecco.ru`, `erck.ru`); Ð² Ð¿Ñ€Ð¾Ð¿Ð°Ñ‚Ñ‡ÐµÐ½Ð½Ð¾Ð¹ ÑÐ±Ð¾Ñ€ÐºÐµ Ð·Ð°Ð¼ÐµÐ½Ñ‘Ð½ Ð½Ð° ÐºÑƒÑ€Ð°Ñ‚Ð¾Ñ€ÑÐºÐ¸Ð¹ ÑÐ¿Ð¸ÑÐ¾Ðº Ð¸Ð· **46 Ð¶Ð¸Ð²Ñ‹Ñ…** (ÑÐ¼. Â§5.6), Ð¾Ñ€Ð¸Ð³Ð¸Ð½Ð°Ð» Ð»ÐµÐ¶Ð¸Ñ‚ Ñ€ÑÐ´Ð¾Ð¼ ÐºÐ°Ðº `services.json.orig`.
+2. Ð’ÑÑ‚Ñ€Ð¾ÐµÐ½Ð½Ñ‹Ðµ ÑÑ‚Ð°Ñ‚Ð¸Ñ‡ÐµÑÐºÐ¸Ðµ ÑÐ¿Ð¸ÑÐºÐ¸ (Ð²ÑÐµÐ³Ð´Ð° Ð² APK): `c4(21)` â†’ `dz2.a` (92), `c4(24)` â†’ `pa0.a` (148), `c4(22)` â†’ `xr.a` (3), `c4(25)` â†’ `vq.a` (46), `c4(23)` â†’ `z63.a` (**23 ÑÐµÑ€Ð²Ð¸ÑÐ° Telegram-Ð°Ð²Ñ‚Ð¾Ñ€Ð¸Ð·Ð°Ñ†Ð¸Ð¸**, ÑÐ¼. Â§2.5). Ð˜Ñ‚Ð¾Ð³Ð¾ â‰ˆ312 Ð²ÑÑ‚Ñ€Ð¾ÐµÐ½Ð½Ñ‹Ñ… ÑˆÐ°Ð±Ð»Ð¾Ð½Ð¾Ð².
+3. Ð•ÑÐ»Ð¸ Ð²ÐºÐ»ÑŽÑ‡ÐµÐ½Ð° Ð½Ð°ÑÑ‚Ñ€Ð¾Ð¹ÐºÐ° `remote_services` (Ð¿Ð¾ ÑƒÐ¼Ð¾Ð»Ñ‡Ð°Ð½Ð¸ÑŽ **false**): Ð¿Ð¾ ÐºÐ°Ð¶Ð´Ð¾Ð¼Ñƒ URL Ð¸Ð· prefs `remote_services_url` (`Set<String>`) â€” GET Ñ‡ÐµÑ€ÐµÐ· `it1` â†’ `uy3.h(client, url, type)`. ÐžÑˆÐ¸Ð±ÐºÐ¸ Ð¿Ð¸ÑˆÑƒÑ‚ÑÑ Ð² `remote_services_error`.
+4. Ð’ÑÐµÐ³Ð´Ð°: `j00` (case 4) â†’ `uy3.h(client, qt1.g().e.k, type)`, Ð³Ð´Ðµ `zc.k` = `jsonServicesUrl`, Ð¿Ð¾ ÑƒÐ¼Ð¾Ð»Ñ‡Ð°Ð½Ð¸ÑŽ **`https://wavteam.github.io/static/services.json`**.
 
-Далее `kn1.i(countryCode, list)` фильтрует сервисы по `phone_codes` (совпадение кода страны или пустой список), `kn1.b` собирает итоговый `ArrayList`, `AttackWorker` применяет ограничения по номеру/типу.
+Ð”Ð°Ð»ÐµÐµ `kn1.i(countryCode, list)` Ñ„Ð¸Ð»ÑŒÑ‚Ñ€ÑƒÐµÑ‚ ÑÐµÑ€Ð²Ð¸ÑÑ‹ Ð¿Ð¾ `phone_codes` (ÑÐ¾Ð²Ð¿Ð°Ð´ÐµÐ½Ð¸Ðµ ÐºÐ¾Ð´Ð° ÑÑ‚Ñ€Ð°Ð½Ñ‹ Ð¸Ð»Ð¸ Ð¿ÑƒÑÑ‚Ð¾Ð¹ ÑÐ¿Ð¸ÑÐ¾Ðº), `kn1.b` ÑÐ¾Ð±Ð¸Ñ€Ð°ÐµÑ‚ Ð¸Ñ‚Ð¾Ð³Ð¾Ð²Ñ‹Ð¹ `ArrayList`, `AttackWorker` Ð¿Ñ€Ð¸Ð¼ÐµÐ½ÑÐµÑ‚ Ð¾Ð³Ñ€Ð°Ð½Ð¸Ñ‡ÐµÐ½Ð¸Ñ Ð¿Ð¾ Ð½Ð¾Ð¼ÐµÑ€Ñƒ/Ñ‚Ð¸Ð¿Ñƒ.
 
-### 2.4. Анти-анализ
+### 2.4. ÐÐ½Ñ‚Ð¸-Ð°Ð½Ð°Ð»Ð¸Ð·
 
-- В `AttackWorker` десятки проверок `Build.*` на эмулятор/`google`/`goldfish`/`ranchu`/`sdk_gphone`/`Genymotion`/`xposed`/`substrate`/`lody.virtual`/`ZygoteInit`/`native-lib`, плюс `k22.d(ctx)` = включён ли отладочный флаг (`ApplicationInfo.FLAG_DEBUGGABLE` или `Debug.isDebuggerConnected()`).
-- `FDe.check()` (нативка): возвращает **true = обнаружено**; три OR-сигнала:
-  1. имя потока в `/proc/self/task/*/status` содержит `gum-js-loop` или `gmain` (Frida);
-  2. `readlink("/proc/self/fd/N")` содержит `linjector` (Frida-инжектор; сравнение побайтовое, в строках его нет);
-  3. контрольная сумма `SHF_EXECINSTR`-секций `libnative-lib.so` и `libc.so` в памяти ≠ снимку с диска (снимок делает `init_detector` из `.init_array`, поток перепроверяет каждые 15 с).
-  Импорты только `opendir/readdir/closedir/lstat/sscanf/pthread_*/malloc/free/vsnprintf` + сырые syscall (`openat`, `close`, `lseek`, `read`, `readlinkat`, `nanosleep`). Сети/`exec`/`dlopen`/`getenv` нет. Конструкция в `AttackWorker`: `if (!k22.d(ctx)) { new FDe(); System.loadLibrary("native-lib"); if (!fDe.check()) { zD = false; break; } }` — т.е. на чистом устройстве проверка возвращает `false` → `zD = false` → в формулах фильтрации `z3` не форсирует запреты. Это «сигнал тамперинга», а не гейт «телеграм-подписки».
-- Чтение буфера обмена в `MainActivity.onWindowFocusChanged` (проверка ссылки/приглашения).
-- `WebViewActivity`: включён JS, `addJavascriptInterface`, `onReceivedSslError` → `proceed()` (риск MITM на сайтах-целях). **Осознанно оставлено как есть**: для браузерной атаки на сайты с битыми/самоподписанными сертификатами это единственный способ открыть страницу; патчи рекламы/OTA этот метод не задевали (`onReceivedSslError` в smali не менялся). Если нужен компромисс — добавить `Log.e` перед `proceed()`, не блокируя загрузку.
+- Ð’ `AttackWorker` Ð´ÐµÑÑÑ‚ÐºÐ¸ Ð¿Ñ€Ð¾Ð²ÐµÑ€Ð¾Ðº `Build.*` Ð½Ð° ÑÐ¼ÑƒÐ»ÑÑ‚Ð¾Ñ€/`google`/`goldfish`/`ranchu`/`sdk_gphone`/`Genymotion`/`xposed`/`substrate`/`lody.virtual`/`ZygoteInit`/`native-lib`, Ð¿Ð»ÑŽÑ `k22.d(ctx)` = Ð²ÐºÐ»ÑŽÑ‡Ñ‘Ð½ Ð»Ð¸ Ð¾Ñ‚Ð»Ð°Ð´Ð¾Ñ‡Ð½Ñ‹Ð¹ Ñ„Ð»Ð°Ð³ (`ApplicationInfo.FLAG_DEBUGGABLE` Ð¸Ð»Ð¸ `Debug.isDebuggerConnected()`).
+- `FDe.check()` (Ð½Ð°Ñ‚Ð¸Ð²ÐºÐ°): Ð²Ð¾Ð·Ð²Ñ€Ð°Ñ‰Ð°ÐµÑ‚ **true = Ð¾Ð±Ð½Ð°Ñ€ÑƒÐ¶ÐµÐ½Ð¾**; Ñ‚Ñ€Ð¸ OR-ÑÐ¸Ð³Ð½Ð°Ð»Ð°:
+  1. Ð¸Ð¼Ñ Ð¿Ð¾Ñ‚Ð¾ÐºÐ° Ð² `/proc/self/task/*/status` ÑÐ¾Ð´ÐµÑ€Ð¶Ð¸Ñ‚ `gum-js-loop` Ð¸Ð»Ð¸ `gmain` (Frida);
+  2. `readlink("/proc/self/fd/N")` ÑÐ¾Ð´ÐµÑ€Ð¶Ð¸Ñ‚ `linjector` (Frida-Ð¸Ð½Ð¶ÐµÐºÑ‚Ð¾Ñ€; ÑÑ€Ð°Ð²Ð½ÐµÐ½Ð¸Ðµ Ð¿Ð¾Ð±Ð°Ð¹Ñ‚Ð¾Ð²Ð¾Ðµ, Ð² ÑÑ‚Ñ€Ð¾ÐºÐ°Ñ… ÐµÐ³Ð¾ Ð½ÐµÑ‚);
+  3. ÐºÐ¾Ð½Ñ‚Ñ€Ð¾Ð»ÑŒÐ½Ð°Ñ ÑÑƒÐ¼Ð¼Ð° `SHF_EXECINSTR`-ÑÐµÐºÑ†Ð¸Ð¹ `libnative-lib.so` Ð¸ `libc.so` Ð² Ð¿Ð°Ð¼ÑÑ‚Ð¸ â‰  ÑÐ½Ð¸Ð¼ÐºÑƒ Ñ Ð´Ð¸ÑÐºÐ° (ÑÐ½Ð¸Ð¼Ð¾Ðº Ð´ÐµÐ»Ð°ÐµÑ‚ `init_detector` Ð¸Ð· `.init_array`, Ð¿Ð¾Ñ‚Ð¾Ðº Ð¿ÐµÑ€ÐµÐ¿Ñ€Ð¾Ð²ÐµÑ€ÑÐµÑ‚ ÐºÐ°Ð¶Ð´Ñ‹Ðµ 15 Ñ).
+  Ð˜Ð¼Ð¿Ð¾Ñ€Ñ‚Ñ‹ Ñ‚Ð¾Ð»ÑŒÐºÐ¾ `opendir/readdir/closedir/lstat/sscanf/pthread_*/malloc/free/vsnprintf` + ÑÑ‹Ñ€Ñ‹Ðµ syscall (`openat`, `close`, `lseek`, `read`, `readlinkat`, `nanosleep`). Ð¡ÐµÑ‚Ð¸/`exec`/`dlopen`/`getenv` Ð½ÐµÑ‚. ÐšÐ¾Ð½ÑÑ‚Ñ€ÑƒÐºÑ†Ð¸Ñ Ð² `AttackWorker`: `if (!k22.d(ctx)) { new FDe(); System.loadLibrary("native-lib"); if (!fDe.check()) { zD = false; break; } }` â€” Ñ‚.Ðµ. Ð½Ð° Ñ‡Ð¸ÑÑ‚Ð¾Ð¼ ÑƒÑÑ‚Ñ€Ð¾Ð¹ÑÑ‚Ð²Ðµ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ° Ð²Ð¾Ð·Ð²Ñ€Ð°Ñ‰Ð°ÐµÑ‚ `false` â†’ `zD = false` â†’ Ð² Ñ„Ð¾Ñ€Ð¼ÑƒÐ»Ð°Ñ… Ñ„Ð¸Ð»ÑŒÑ‚Ñ€Ð°Ñ†Ð¸Ð¸ `z3` Ð½Ðµ Ñ„Ð¾Ñ€ÑÐ¸Ñ€ÑƒÐµÑ‚ Ð·Ð°Ð¿Ñ€ÐµÑ‚Ñ‹. Ð­Ñ‚Ð¾ Â«ÑÐ¸Ð³Ð½Ð°Ð» Ñ‚Ð°Ð¼Ð¿ÐµÑ€Ð¸Ð½Ð³Ð°Â», Ð° Ð½Ðµ Ð³ÐµÐ¹Ñ‚ Â«Ñ‚ÐµÐ»ÐµÐ³Ñ€Ð°Ð¼-Ð¿Ð¾Ð´Ð¿Ð¸ÑÐºÐ¸Â».
+- Ð§Ñ‚ÐµÐ½Ð¸Ðµ Ð±ÑƒÑ„ÐµÑ€Ð° Ð¾Ð±Ð¼ÐµÐ½Ð° Ð² `MainActivity.onWindowFocusChanged` (Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ° ÑÑÑ‹Ð»ÐºÐ¸/Ð¿Ñ€Ð¸Ð³Ð»Ð°ÑˆÐµÐ½Ð¸Ñ).
+- `WebViewActivity`: Ð²ÐºÐ»ÑŽÑ‡Ñ‘Ð½ JS, `addJavascriptInterface`, `onReceivedSslError` â†’ `proceed()` (Ñ€Ð¸ÑÐº MITM Ð½Ð° ÑÐ°Ð¹Ñ‚Ð°Ñ…-Ñ†ÐµÐ»ÑÑ…). **ÐžÑÐ¾Ð·Ð½Ð°Ð½Ð½Ð¾ Ð¾ÑÑ‚Ð°Ð²Ð»ÐµÐ½Ð¾ ÐºÐ°Ðº ÐµÑÑ‚ÑŒ**: Ð´Ð»Ñ Ð±Ñ€Ð°ÑƒÐ·ÐµÑ€Ð½Ð¾Ð¹ Ð°Ñ‚Ð°ÐºÐ¸ Ð½Ð° ÑÐ°Ð¹Ñ‚Ñ‹ Ñ Ð±Ð¸Ñ‚Ñ‹Ð¼Ð¸/ÑÐ°Ð¼Ð¾Ð¿Ð¾Ð´Ð¿Ð¸ÑÐ°Ð½Ð½Ñ‹Ð¼Ð¸ ÑÐµÑ€Ñ‚Ð¸Ñ„Ð¸ÐºÐ°Ñ‚Ð°Ð¼Ð¸ ÑÑ‚Ð¾ ÐµÐ´Ð¸Ð½ÑÑ‚Ð²ÐµÐ½Ð½Ñ‹Ð¹ ÑÐ¿Ð¾ÑÐ¾Ð± Ð¾Ñ‚ÐºÑ€Ñ‹Ñ‚ÑŒ ÑÑ‚Ñ€Ð°Ð½Ð¸Ñ†Ñƒ; Ð¿Ð°Ñ‚Ñ‡Ð¸ Ñ€ÐµÐºÐ»Ð°Ð¼Ñ‹/OTA ÑÑ‚Ð¾Ñ‚ Ð¼ÐµÑ‚Ð¾Ð´ Ð½Ðµ Ð·Ð°Ð´ÐµÐ²Ð°Ð»Ð¸ (`onReceivedSslError` Ð² smali Ð½Ðµ Ð¼ÐµÐ½ÑÐ»ÑÑ). Ð•ÑÐ»Ð¸ Ð½ÑƒÐ¶ÐµÐ½ ÐºÐ¾Ð¼Ð¿Ñ€Ð¾Ð¼Ð¸ÑÑ â€” Ð´Ð¾Ð±Ð°Ð²Ð¸Ñ‚ÑŒ `Log.e` Ð¿ÐµÑ€ÐµÐ´ `proceed()`, Ð½Ðµ Ð±Ð»Ð¾ÐºÐ¸Ñ€ÑƒÑ Ð·Ð°Ð³Ñ€ÑƒÐ·ÐºÑƒ.
 
-### 2.5. Что такое `z63` (23 Telegram-сервиса)
+### 2.5. Ð§Ñ‚Ð¾ Ñ‚Ð°ÐºÐ¾Ðµ `z63` (23 Telegram-ÑÐµÑ€Ð²Ð¸ÑÐ°)
 
-`z63.a` — не «ссылки на канал», а статический список сервисов, логинящихся через Telegram OAuth/ботов. `c4(23)` → `z63.a` строится из `o72` case 22: `tx.u(new x63(url, id) ...)`, каждый элемент оборачивается в сервис `y63`, который отправляет `phone` POST-ом на сайт и добавляет `origin`/`return_to`.
+`z63.a` â€” Ð½Ðµ Â«ÑÑÑ‹Ð»ÐºÐ¸ Ð½Ð° ÐºÐ°Ð½Ð°Ð»Â», Ð° ÑÑ‚Ð°Ñ‚Ð¸Ñ‡ÐµÑÐºÐ¸Ð¹ ÑÐ¿Ð¸ÑÐ¾Ðº ÑÐµÑ€Ð²Ð¸ÑÐ¾Ð², Ð»Ð¾Ð³Ð¸Ð½ÑÑ‰Ð¸Ñ…ÑÑ Ñ‡ÐµÑ€ÐµÐ· Telegram OAuth/Ð±Ð¾Ñ‚Ð¾Ð². `c4(23)` â†’ `z63.a` ÑÑ‚Ñ€Ð¾Ð¸Ñ‚ÑÑ Ð¸Ð· `o72` case 22: `tx.u(new x63(url, id) ...)`, ÐºÐ°Ð¶Ð´Ñ‹Ð¹ ÑÐ»ÐµÐ¼ÐµÐ½Ñ‚ Ð¾Ð±Ð¾Ñ€Ð°Ñ‡Ð¸Ð²Ð°ÐµÑ‚ÑÑ Ð² ÑÐµÑ€Ð²Ð¸Ñ `y63`, ÐºÐ¾Ñ‚Ð¾Ñ€Ñ‹Ð¹ Ð¾Ñ‚Ð¿Ñ€Ð°Ð²Ð»ÑÐµÑ‚ `phone` POST-Ð¾Ð¼ Ð½Ð° ÑÐ°Ð¹Ñ‚ Ð¸ Ð´Ð¾Ð±Ð°Ð²Ð»ÑÐµÑ‚ `origin`/`return_to`.
 
-23 URL (полный список из `o72.java:114`):
+23 URL (Ð¿Ð¾Ð»Ð½Ñ‹Ð¹ ÑÐ¿Ð¸ÑÐ¾Ðº Ð¸Ð· `o72.java:114`):
 
 `tbiz.pro`, `bot-t.com`, `unu.im`, `www.spot.uz`, `www.botobot.ru`, `telegrambot.biz`, `cabinet.presscode.app`, `robochat.io`, `combot.org`, `ru.telegram-store.com`, `account.skidkaonline.by`, `app.limonad.com`, `openbomber.com`, `dedvpn.com`, `wizardvpn.app`, `botconsole.net`, `app.domino-crm.com`, `blancvpn.app`, `vpnon.ru`, `www.gate.io`, `lava.ru`, `onlinesim.io`, `gdz-raketa.ru`.
 
-Это такие же «отправить код на номер» эндпоинты, как остальные сервисы; отдельного промо-экрана у `z63` нет. Вырезать их из списка можно удалением `c4(23)` из `qt1.l`, но это не влияет на рекламу.
+Ð­Ñ‚Ð¾ Ñ‚Ð°ÐºÐ¸Ðµ Ð¶Ðµ Â«Ð¾Ñ‚Ð¿Ñ€Ð°Ð²Ð¸Ñ‚ÑŒ ÐºÐ¾Ð´ Ð½Ð° Ð½Ð¾Ð¼ÐµÑ€Â» ÑÐ½Ð´Ð¿Ð¾Ð¸Ð½Ñ‚Ñ‹, ÐºÐ°Ðº Ð¾ÑÑ‚Ð°Ð»ÑŒÐ½Ñ‹Ðµ ÑÐµÑ€Ð²Ð¸ÑÑ‹; Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ð¾Ð³Ð¾ Ð¿Ñ€Ð¾Ð¼Ð¾-ÑÐºÑ€Ð°Ð½Ð° Ñƒ `z63` Ð½ÐµÑ‚. Ð’Ñ‹Ñ€ÐµÐ·Ð°Ñ‚ÑŒ Ð¸Ñ… Ð¸Ð· ÑÐ¿Ð¸ÑÐºÐ° Ð¼Ð¾Ð¶Ð½Ð¾ ÑƒÐ´Ð°Ð»ÐµÐ½Ð¸ÐµÐ¼ `c4(23)` Ð¸Ð· `qt1.l`, Ð½Ð¾ ÑÑ‚Ð¾ Ð½Ðµ Ð²Ð»Ð¸ÑÐµÑ‚ Ð½Ð° Ñ€ÐµÐºÐ»Ð°Ð¼Ñƒ.
 
 ---
 
-## 3. Почему не работает половина (реально — большинство) сервисов
+## 3. ÐŸÐ¾Ñ‡ÐµÐ¼Ñƒ Ð½Ðµ Ñ€Ð°Ð±Ð¾Ñ‚Ð°ÐµÑ‚ Ð¿Ð¾Ð»Ð¾Ð²Ð¸Ð½Ð° (Ñ€ÐµÐ°Ð»ÑŒÐ½Ð¾ â€” Ð±Ð¾Ð»ÑŒÑˆÐ¸Ð½ÑÑ‚Ð²Ð¾) ÑÐµÑ€Ð²Ð¸ÑÐ¾Ð²
 
-1. **Замороженные снимки трафика.** В `dz2`/`pa0`/`vq`/… зашиты curl-подобные шаблоны, снятые в 2022–2024: заголовки `Cookie` с `PHPSESSID=...`, `_csrf=...`, `BITRIX_SM_*`, `_ga`, `_gcl_au`, `YII_CSRF_TOKEN`, `XSRF-TOKEN`, `Authorization: Basic ...` и старые `User-Agent`. Cookie/сессии истекли, CSRF-токены одноразовые/привязаны к сессии → сайты отвечают 401/403/419/422, редиректят на капчу/Cloudflare.
-2. **Сменились API/домены/форматы.** Многие эндпоинты — внутренние API мобильных приложений/сайтов, которые за 1–3 года переехали (примеры: `api.creditkasa.ua`→`creditkasa.com.ua`, `lk.beliedengi.ru`, `my.prom.ua/_ips/getPow`), либо требуют подпись запроса/`device_id`/CSRF с формы, а не просто «phone + cookie».
-3. **Защиты сайтов.** Регистрация/OTP теперь часто закрыта капчей (reCAPTCHA/hCaptcha/Cloudflare Turnstile), rate-limit по IP/номеру, проверкой User-Agent/HTTP2/TLS-отпечатка. Обычный OkHttp-запрос без браузера получает отказ.
-4. **Удалённый список не обновляется.** Дефолтный `jsonServicesUrl` (`wavteam.github.io/static/services.json`) — статичный GitHub Pages-файл, который не поддерживается; настройка `remote_services` выключена по умолчанию, а `remote_services_url` пуст. В итоге актуальные «живые» сервисы не подтягиваются.
-5. **`assets/services.json` устарел.** В APK всего 2 сервиса, оба со старыми токенами (`hh=5b4ca24d86513c145286b68f47848447`, старые PHPSESSID/CSRF у `ecco.ru`/`erck.ru`).
-6. **Нет верификации результата.** Приложение шлёт запрос и не проверяет, доставлен ли реально код: сайт может вернуть 200 OK на страницу с ошибкой/капчей — визуально «сервис работает», хотя SMS не ушло. Часть «сервисов» вообще `fake_services` (`ox`) — они никуда не шлют.
-7. **Фильтры в `AttackWorker`.** Номер обязан подходить под `phone_codes` сервиса; заблокированы «фейковые»/«шаблонные» (например `111111`) и немобильные номера (`blockFakePhoneNumbers`, `blockPatternedPhoneNumbers`, `blockNonMobilePhoneNumbers`), есть `blacklistPatterns`; при `k22.d`/Frida-сигнале фильтры форсируются.
+1. **Ð—Ð°Ð¼Ð¾Ñ€Ð¾Ð¶ÐµÐ½Ð½Ñ‹Ðµ ÑÐ½Ð¸Ð¼ÐºÐ¸ Ñ‚Ñ€Ð°Ñ„Ð¸ÐºÐ°.** Ð’ `dz2`/`pa0`/`vq`/â€¦ Ð·Ð°ÑˆÐ¸Ñ‚Ñ‹ curl-Ð¿Ð¾Ð´Ð¾Ð±Ð½Ñ‹Ðµ ÑˆÐ°Ð±Ð»Ð¾Ð½Ñ‹, ÑÐ½ÑÑ‚Ñ‹Ðµ Ð² 2022â€“2024: Ð·Ð°Ð³Ð¾Ð»Ð¾Ð²ÐºÐ¸ `Cookie` Ñ `PHPSESSID=...`, `_csrf=...`, `BITRIX_SM_*`, `_ga`, `_gcl_au`, `YII_CSRF_TOKEN`, `XSRF-TOKEN`, `Authorization: Basic ...` Ð¸ ÑÑ‚Ð°Ñ€Ñ‹Ðµ `User-Agent`. Cookie/ÑÐµÑÑÐ¸Ð¸ Ð¸ÑÑ‚ÐµÐºÐ»Ð¸, CSRF-Ñ‚Ð¾ÐºÐµÐ½Ñ‹ Ð¾Ð´Ð½Ð¾Ñ€Ð°Ð·Ð¾Ð²Ñ‹Ðµ/Ð¿Ñ€Ð¸Ð²ÑÐ·Ð°Ð½Ñ‹ Ðº ÑÐµÑÑÐ¸Ð¸ â†’ ÑÐ°Ð¹Ñ‚Ñ‹ Ð¾Ñ‚Ð²ÐµÑ‡Ð°ÑŽÑ‚ 401/403/419/422, Ñ€ÐµÐ´Ð¸Ñ€ÐµÐºÑ‚ÑÑ‚ Ð½Ð° ÐºÐ°Ð¿Ñ‡Ñƒ/Cloudflare.
+2. **Ð¡Ð¼ÐµÐ½Ð¸Ð»Ð¸ÑÑŒ API/Ð´Ð¾Ð¼ÐµÐ½Ñ‹/Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚Ñ‹.** ÐœÐ½Ð¾Ð³Ð¸Ðµ ÑÐ½Ð´Ð¿Ð¾Ð¸Ð½Ñ‚Ñ‹ â€” Ð²Ð½ÑƒÑ‚Ñ€ÐµÐ½Ð½Ð¸Ðµ API Ð¼Ð¾Ð±Ð¸Ð»ÑŒÐ½Ñ‹Ñ… Ð¿Ñ€Ð¸Ð»Ð¾Ð¶ÐµÐ½Ð¸Ð¹/ÑÐ°Ð¹Ñ‚Ð¾Ð², ÐºÐ¾Ñ‚Ð¾Ñ€Ñ‹Ðµ Ð·Ð° 1â€“3 Ð³Ð¾Ð´Ð° Ð¿ÐµÑ€ÐµÐµÑ…Ð°Ð»Ð¸ (Ð¿Ñ€Ð¸Ð¼ÐµÑ€Ñ‹: `api.creditkasa.ua`â†’`creditkasa.com.ua`, `lk.beliedengi.ru`, `my.prom.ua/_ips/getPow`), Ð»Ð¸Ð±Ð¾ Ñ‚Ñ€ÐµÐ±ÑƒÑŽÑ‚ Ð¿Ð¾Ð´Ð¿Ð¸ÑÑŒ Ð·Ð°Ð¿Ñ€Ð¾ÑÐ°/`device_id`/CSRF Ñ Ñ„Ð¾Ñ€Ð¼Ñ‹, Ð° Ð½Ðµ Ð¿Ñ€Ð¾ÑÑ‚Ð¾ Â«phone + cookieÂ».
+3. **Ð—Ð°Ñ‰Ð¸Ñ‚Ñ‹ ÑÐ°Ð¹Ñ‚Ð¾Ð².** Ð ÐµÐ³Ð¸ÑÑ‚Ñ€Ð°Ñ†Ð¸Ñ/OTP Ñ‚ÐµÐ¿ÐµÑ€ÑŒ Ñ‡Ð°ÑÑ‚Ð¾ Ð·Ð°ÐºÑ€Ñ‹Ñ‚Ð° ÐºÐ°Ð¿Ñ‡ÐµÐ¹ (reCAPTCHA/hCaptcha/Cloudflare Turnstile), rate-limit Ð¿Ð¾ IP/Ð½Ð¾Ð¼ÐµÑ€Ñƒ, Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ¾Ð¹ User-Agent/HTTP2/TLS-Ð¾Ñ‚Ð¿ÐµÑ‡Ð°Ñ‚ÐºÐ°. ÐžÐ±Ñ‹Ñ‡Ð½Ñ‹Ð¹ OkHttp-Ð·Ð°Ð¿Ñ€Ð¾Ñ Ð±ÐµÐ· Ð±Ñ€Ð°ÑƒÐ·ÐµÑ€Ð° Ð¿Ð¾Ð»ÑƒÑ‡Ð°ÐµÑ‚ Ð¾Ñ‚ÐºÐ°Ð·.
+4. **Ð£Ð´Ð°Ð»Ñ‘Ð½Ð½Ñ‹Ð¹ ÑÐ¿Ð¸ÑÐ¾Ðº Ð½Ðµ Ð¾Ð±Ð½Ð¾Ð²Ð»ÑÐµÑ‚ÑÑ.** Ð”ÐµÑ„Ð¾Ð»Ñ‚Ð½Ñ‹Ð¹ `jsonServicesUrl` (`wavteam.github.io/static/services.json`) â€” ÑÑ‚Ð°Ñ‚Ð¸Ñ‡Ð½Ñ‹Ð¹ GitHub Pages-Ñ„Ð°Ð¹Ð», ÐºÐ¾Ñ‚Ð¾Ñ€Ñ‹Ð¹ Ð½Ðµ Ð¿Ð¾Ð´Ð´ÐµÑ€Ð¶Ð¸Ð²Ð°ÐµÑ‚ÑÑ; Ð½Ð°ÑÑ‚Ñ€Ð¾Ð¹ÐºÐ° `remote_services` Ð²Ñ‹ÐºÐ»ÑŽÑ‡ÐµÐ½Ð° Ð¿Ð¾ ÑƒÐ¼Ð¾Ð»Ñ‡Ð°Ð½Ð¸ÑŽ, Ð° `remote_services_url` Ð¿ÑƒÑÑ‚. Ð’ Ð¸Ñ‚Ð¾Ð³Ðµ Ð°ÐºÑ‚ÑƒÐ°Ð»ÑŒÐ½Ñ‹Ðµ Â«Ð¶Ð¸Ð²Ñ‹ÐµÂ» ÑÐµÑ€Ð²Ð¸ÑÑ‹ Ð½Ðµ Ð¿Ð¾Ð´Ñ‚ÑÐ³Ð¸Ð²Ð°ÑŽÑ‚ÑÑ.
+5. **`assets/services.json` ÑƒÑÑ‚Ð°Ñ€ÐµÐ».** Ð’ APK Ð²ÑÐµÐ³Ð¾ 2 ÑÐµÑ€Ð²Ð¸ÑÐ°, Ð¾Ð±Ð° ÑÐ¾ ÑÑ‚Ð°Ñ€Ñ‹Ð¼Ð¸ Ñ‚Ð¾ÐºÐµÐ½Ð°Ð¼Ð¸ (`hh=5b4ca24d86513c145286b68f47848447`, ÑÑ‚Ð°Ñ€Ñ‹Ðµ PHPSESSID/CSRF Ñƒ `ecco.ru`/`erck.ru`).
+6. **ÐÐµÑ‚ Ð²ÐµÑ€Ð¸Ñ„Ð¸ÐºÐ°Ñ†Ð¸Ð¸ Ñ€ÐµÐ·ÑƒÐ»ÑŒÑ‚Ð°Ñ‚Ð°.** ÐŸÑ€Ð¸Ð»Ð¾Ð¶ÐµÐ½Ð¸Ðµ ÑˆÐ»Ñ‘Ñ‚ Ð·Ð°Ð¿Ñ€Ð¾Ñ Ð¸ Ð½Ðµ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÑÐµÑ‚, Ð´Ð¾ÑÑ‚Ð°Ð²Ð»ÐµÐ½ Ð»Ð¸ Ñ€ÐµÐ°Ð»ÑŒÐ½Ð¾ ÐºÐ¾Ð´: ÑÐ°Ð¹Ñ‚ Ð¼Ð¾Ð¶ÐµÑ‚ Ð²ÐµÑ€Ð½ÑƒÑ‚ÑŒ 200 OK Ð½Ð° ÑÑ‚Ñ€Ð°Ð½Ð¸Ñ†Ñƒ Ñ Ð¾ÑˆÐ¸Ð±ÐºÐ¾Ð¹/ÐºÐ°Ð¿Ñ‡ÐµÐ¹ â€” Ð²Ð¸Ð·ÑƒÐ°Ð»ÑŒÐ½Ð¾ Â«ÑÐµÑ€Ð²Ð¸Ñ Ñ€Ð°Ð±Ð¾Ñ‚Ð°ÐµÑ‚Â», Ñ…Ð¾Ñ‚Ñ SMS Ð½Ðµ ÑƒÑˆÐ»Ð¾. Ð§Ð°ÑÑ‚ÑŒ Â«ÑÐµÑ€Ð²Ð¸ÑÐ¾Ð²Â» Ð²Ð¾Ð¾Ð±Ñ‰Ðµ `fake_services` (`ox`) â€” Ð¾Ð½Ð¸ Ð½Ð¸ÐºÑƒÐ´Ð° Ð½Ðµ ÑˆÐ»ÑŽÑ‚.
+7. **Ð¤Ð¸Ð»ÑŒÑ‚Ñ€Ñ‹ Ð² `AttackWorker`.** ÐÐ¾Ð¼ÐµÑ€ Ð¾Ð±ÑÐ·Ð°Ð½ Ð¿Ð¾Ð´Ñ…Ð¾Ð´Ð¸Ñ‚ÑŒ Ð¿Ð¾Ð´ `phone_codes` ÑÐµÑ€Ð²Ð¸ÑÐ°; Ð·Ð°Ð±Ð»Ð¾ÐºÐ¸Ñ€Ð¾Ð²Ð°Ð½Ñ‹ Â«Ñ„ÐµÐ¹ÐºÐ¾Ð²Ñ‹ÐµÂ»/Â«ÑˆÐ°Ð±Ð»Ð¾Ð½Ð½Ñ‹ÐµÂ» (Ð½Ð°Ð¿Ñ€Ð¸Ð¼ÐµÑ€ `111111`) Ð¸ Ð½ÐµÐ¼Ð¾Ð±Ð¸Ð»ÑŒÐ½Ñ‹Ðµ Ð½Ð¾Ð¼ÐµÑ€Ð° (`blockFakePhoneNumbers`, `blockPatternedPhoneNumbers`, `blockNonMobilePhoneNumbers`), ÐµÑÑ‚ÑŒ `blacklistPatterns`; Ð¿Ñ€Ð¸ `k22.d`/Frida-ÑÐ¸Ð³Ð½Ð°Ð»Ðµ Ñ„Ð¸Ð»ÑŒÑ‚Ñ€Ñ‹ Ñ„Ð¾Ñ€ÑÐ¸Ñ€ÑƒÑŽÑ‚ÑÑ.
 
-Проверка «половина» — иллюзия: из ~290 встроенных шаблонов живых сейчас единицы; 2 сервиса из assets — тоже снимок.
+ÐŸÑ€Ð¾Ð²ÐµÑ€ÐºÐ° Â«Ð¿Ð¾Ð»Ð¾Ð²Ð¸Ð½Ð°Â» â€” Ð¸Ð»Ð»ÑŽÐ·Ð¸Ñ: Ð¸Ð· ~290 Ð²ÑÑ‚Ñ€Ð¾ÐµÐ½Ð½Ñ‹Ñ… ÑˆÐ°Ð±Ð»Ð¾Ð½Ð¾Ð² Ð¶Ð¸Ð²Ñ‹Ñ… ÑÐµÐ¹Ñ‡Ð°Ñ ÐµÐ´Ð¸Ð½Ð¸Ñ†Ñ‹; 2 ÑÐµÑ€Ð²Ð¸ÑÐ° Ð¸Ð· assets â€” Ñ‚Ð¾Ð¶Ðµ ÑÐ½Ð¸Ð¼Ð¾Ðº.
 
 ---
 
-## 4. Реклама: где сидит и что вырезано
+## 4. Ð ÐµÐºÐ»Ð°Ð¼Ð°: Ð³Ð´Ðµ ÑÐ¸Ð´Ð¸Ñ‚ Ð¸ Ñ‡Ñ‚Ð¾ Ð²Ñ‹Ñ€ÐµÐ·Ð°Ð½Ð¾
 
-### 4.1. Модель рекламы (серверная, не AdMob)
+### 4.1. ÐœÐ¾Ð´ÐµÐ»ÑŒ Ñ€ÐµÐºÐ»Ð°Ð¼Ñ‹ (ÑÐµÑ€Ð²ÐµÑ€Ð½Ð°Ñ, Ð½Ðµ AdMob)
 
-- `cc.bomber.api.Static` (`v13`): `updates` (`eg3`), `advertising` и `advertisingUnmissable` (`f4`, `cc.bomber.api.Advertising`), `config` (`g00`: `enableSubscribeChannel`, `autoAcceptSubscribeChannel`, `allowDirectTelegram`, `allowCancelSubscribe`, `callbackCallsTelegramUrl` и др.), `attack` (`zc`), `stories` (`List<Story>`), `patches`, `fetch`.
-- `cc.bomber.api.AdvertisingOverride` (`s4`): `active`, `activeUnmissable` (переопределение с сервера).
-- Реклама приходит с сервера в `Static` (prefs `static`, обновляется через `/repositories`, `/ota_update` и т.п.) — в APK рекламных SDK и баннеров нет.
-- Также «промо»-поверхности: `Story/Page/ButtonAction` (`/story?id=`), подписка на Telegram-канал (`telegramIcon`, `subscribe_channel`, `telegram_auth`, `x63` ссылки `tbiz.pro`, `bot-t.com`, `unu.im`, `spot.uz`).
+- `cc.bomber.api.Static` (`v13`): `updates` (`eg3`), `advertising` Ð¸ `advertisingUnmissable` (`f4`, `cc.bomber.api.Advertising`), `config` (`g00`: `enableSubscribeChannel`, `autoAcceptSubscribeChannel`, `allowDirectTelegram`, `allowCancelSubscribe`, `callbackCallsTelegramUrl` Ð¸ Ð´Ñ€.), `attack` (`zc`), `stories` (`List<Story>`), `patches`, `fetch`.
+- `cc.bomber.api.AdvertisingOverride` (`s4`): `active`, `activeUnmissable` (Ð¿ÐµÑ€ÐµÐ¾Ð¿Ñ€ÐµÐ´ÐµÐ»ÐµÐ½Ð¸Ðµ Ñ ÑÐµÑ€Ð²ÐµÑ€Ð°).
+- Ð ÐµÐºÐ»Ð°Ð¼Ð° Ð¿Ñ€Ð¸Ñ…Ð¾Ð´Ð¸Ñ‚ Ñ ÑÐµÑ€Ð²ÐµÑ€Ð° Ð² `Static` (prefs `static`, Ð¾Ð±Ð½Ð¾Ð²Ð»ÑÐµÑ‚ÑÑ Ñ‡ÐµÑ€ÐµÐ· `/repositories`, `/ota_update` Ð¸ Ñ‚.Ð¿.) â€” Ð² APK Ñ€ÐµÐºÐ»Ð°Ð¼Ð½Ñ‹Ñ… SDK Ð¸ Ð±Ð°Ð½Ð½ÐµÑ€Ð¾Ð² Ð½ÐµÑ‚.
+- Ð¢Ð°ÐºÐ¶Ðµ Â«Ð¿Ñ€Ð¾Ð¼Ð¾Â»-Ð¿Ð¾Ð²ÐµÑ€Ñ…Ð½Ð¾ÑÑ‚Ð¸: `Story/Page/ButtonAction` (`/story?id=`), Ð¿Ð¾Ð´Ð¿Ð¸ÑÐºÐ° Ð½Ð° Telegram-ÐºÐ°Ð½Ð°Ð» (`telegramIcon`, `subscribe_channel`, `telegram_auth`, `x63` ÑÑÑ‹Ð»ÐºÐ¸ `tbiz.pro`, `bot-t.com`, `unu.im`, `spot.uz`).
 
-### 4.2. Где показывается
+### 4.2. Ð“Ð´Ðµ Ð¿Ð¾ÐºÐ°Ð·Ñ‹Ð²Ð°ÐµÑ‚ÑÑ
 
-1. **Полноэкранная «непропускаемая» реклама** — `m4` (DialogFragment: таймер/кнопка skip, картинка, HTML-текст, кнопка `download`/ссылка Telegram). Показ: `MainActivity.H(ux0)`:
+1. **ÐŸÐ¾Ð»Ð½Ð¾ÑÐºÑ€Ð°Ð½Ð½Ð°Ñ Â«Ð½ÐµÐ¿Ñ€Ð¾Ð¿ÑƒÑÐºÐ°ÐµÐ¼Ð°ÑÂ» Ñ€ÐµÐºÐ»Ð°Ð¼Ð°** â€” `m4` (DialogFragment: Ñ‚Ð°Ð¹Ð¼ÐµÑ€/ÐºÐ½Ð¾Ð¿ÐºÐ° skip, ÐºÐ°Ñ€Ñ‚Ð¸Ð½ÐºÐ°, HTML-Ñ‚ÐµÐºÑÑ‚, ÐºÐ½Ð¾Ð¿ÐºÐ° `download`/ÑÑÑ‹Ð»ÐºÐ° Telegram). ÐŸÐ¾ÐºÐ°Ð·: `MainActivity.H(ux0)`:
    ```smali
    iget-boolean v0, p0, Lcc/bomber/ui/MainActivity;->c0:Z
-   if-nez v0, :cond_0        ; v0==0 -> сразу выполнить действие p1.a()
+   if-nez v0, :cond_0        ; v0==0 -> ÑÑ€Ð°Ð·Ñƒ Ð²Ñ‹Ð¿Ð¾Ð»Ð½Ð¸Ñ‚ÑŒ Ð´ÐµÐ¹ÑÑ‚Ð²Ð¸Ðµ p1.a()
    invoke-interface {p1}, Lux0;->a()Ljava/lang/Object;
    return-void
-   :cond_0                    ; иначе: new m4().T(o(), null) + A().O.k(FALSE) + подписка на результат
+   :cond_0                    ; Ð¸Ð½Ð°Ñ‡Ðµ: new m4().T(o(), null) + A().O.k(FALSE) + Ð¿Ð¾Ð´Ð¿Ð¸ÑÐºÐ° Ð½Ð° Ñ€ÐµÐ·ÑƒÐ»ÑŒÑ‚Ð°Ñ‚
    ```
-2. **Баннер/шит `n4`** (DialogFragment с `ContentSizedLiquidGlassView`, поля `advertisingBackground`, `advertisingScrim`, `advertisingUnmissable`): добавляется транзакцией `fi.g(R.id.advertising, n4, null); fi.d(false)`:
+2. **Ð‘Ð°Ð½Ð½ÐµÑ€/ÑˆÐ¸Ñ‚ `n4`** (DialogFragment Ñ `ContentSizedLiquidGlassView`, Ð¿Ð¾Ð»Ñ `advertisingBackground`, `advertisingScrim`, `advertisingUnmissable`): Ð´Ð¾Ð±Ð°Ð²Ð»ÑÐµÑ‚ÑÑ Ñ‚Ñ€Ð°Ð½Ð·Ð°ÐºÑ†Ð¸ÐµÐ¹ `fi.g(R.id.advertising, n4, null); fi.d(false)`:
    - `MainActivity` (`rs1.smali`, case 6);
-   - `WebViewActivity.onCreate` — если в intent есть Parcelable-extra `advertising` (передаётся из `rs1` при браузерной атаке).
-3. `showInterstitial` — строка встречается только в Chromium support-lib (`SafeBrowsingResponseBoundaryInterface`), к рекламе приложения отношения не имеет.
+   - `WebViewActivity.onCreate` â€” ÐµÑÐ»Ð¸ Ð² intent ÐµÑÑ‚ÑŒ Parcelable-extra `advertising` (Ð¿ÐµÑ€ÐµÐ´Ð°Ñ‘Ñ‚ÑÑ Ð¸Ð· `rs1` Ð¿Ñ€Ð¸ Ð±Ñ€Ð°ÑƒÐ·ÐµÑ€Ð½Ð¾Ð¹ Ð°Ñ‚Ð°ÐºÐµ).
+3. `showInterstitial` â€” ÑÑ‚Ñ€Ð¾ÐºÐ° Ð²ÑÑ‚Ñ€ÐµÑ‡Ð°ÐµÑ‚ÑÑ Ñ‚Ð¾Ð»ÑŒÐºÐ¾ Ð² Chromium support-lib (`SafeBrowsingResponseBoundaryInterface`), Ðº Ñ€ÐµÐºÐ»Ð°Ð¼Ðµ Ð¿Ñ€Ð¸Ð»Ð¾Ð¶ÐµÐ½Ð¸Ñ Ð¾Ñ‚Ð½Ð¾ÑˆÐµÐ½Ð¸Ñ Ð½Ðµ Ð¸Ð¼ÐµÐµÑ‚.
 
-### 4.3. Что пропатчено (smali, `work_dex/apktool_out/smali/`, оригиналы `*.smali.orig`)
+### 4.3. Ð§Ñ‚Ð¾ Ð¿Ñ€Ð¾Ð¿Ð°Ñ‚Ñ‡ÐµÐ½Ð¾ (smali, `work_dex/apktool_out/smali/`, Ð¾Ñ€Ð¸Ð³Ð¸Ð½Ð°Ð»Ñ‹ `*.smali.orig`)
 
-| Файл | Метод/место | Патч |
+| Ð¤Ð°Ð¹Ð» | ÐœÐµÑ‚Ð¾Ð´/Ð¼ÐµÑÑ‚Ð¾ | ÐŸÐ°Ñ‚Ñ‡ |
 | --- | --- | --- |
-| `cc/bomber/ui/MainActivity.smali` | `H(Lux0;)V` | `iget-boolean v0, ...->c0:Z` → `const/4 v0, 0x1` → ветка `m4` не выполняется, действие `p1.a()` идёт сразу |
-| `rs1.smali` | показ `n4` | `invoke-virtual {v1, p1, p0, v4}, Lfi;->g(...)` → `nop`; `invoke-virtual {v1, v5}, Lfi;->d(Z)I` → `nop` |
-| `cc/bomber/ui/webview/WebViewActivity.smali` | показ `n4` | `invoke-virtual {v13, v2, v9, v11}, Lfi;->g(...)` → `nop`; `invoke-virtual {v13, v10}, Lfi;->d(Z)I` → `nop` |
-| `au1.smali` | `i(Ljava/lang/String;)V` (загрузка OTA в `DownloadWorker`) | тело заменено на `return-void` — самообновление отключено |
-| `cc/bomber/worker/AttackWorker.smali` | инлайн-вызов `Llv3;->c(Liv3;)V` (это и есть `FirebaseAnalytics.logEvent("attack", …)`) | заменён на `nop` — событие с номером телефона больше не отправляется |
-| `AndroidManifest.xml` | `<application>` | добавлены `firebase_analytics_collection_enabled=false`, `google_analytics_automatic_screen_reporting_enabled=false`, `firebase_crashlytics_collection_enabled=false` |
+| `cc/bomber/ui/MainActivity.smali` | `H(Lux0;)V` | `iget-boolean v0, ...->c0:Z` â†’ `const/4 v0, 0x1` â†’ Ð²ÐµÑ‚ÐºÐ° `m4` Ð½Ðµ Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÑÐµÑ‚ÑÑ, Ð´ÐµÐ¹ÑÑ‚Ð²Ð¸Ðµ `p1.a()` Ð¸Ð´Ñ‘Ñ‚ ÑÑ€Ð°Ð·Ñƒ |
+| `rs1.smali` | Ð¿Ð¾ÐºÐ°Ð· `n4` | `invoke-virtual {v1, p1, p0, v4}, Lfi;->g(...)` â†’ `nop`; `invoke-virtual {v1, v5}, Lfi;->d(Z)I` â†’ `nop` |
+| `cc/bomber/ui/webview/WebViewActivity.smali` | Ð¿Ð¾ÐºÐ°Ð· `n4` | `invoke-virtual {v13, v2, v9, v11}, Lfi;->g(...)` â†’ `nop`; `invoke-virtual {v13, v10}, Lfi;->d(Z)I` â†’ `nop` |
+| `au1.smali` | `i(Ljava/lang/String;)V` (Ð·Ð°Ð³Ñ€ÑƒÐ·ÐºÐ° OTA Ð² `DownloadWorker`) | Ñ‚ÐµÐ»Ð¾ Ð·Ð°Ð¼ÐµÐ½ÐµÐ½Ð¾ Ð½Ð° `return-void` â€” ÑÐ°Ð¼Ð¾Ð¾Ð±Ð½Ð¾Ð²Ð»ÐµÐ½Ð¸Ðµ Ð¾Ñ‚ÐºÐ»ÑŽÑ‡ÐµÐ½Ð¾ |
+| `cc/bomber/worker/AttackWorker.smali` | Ð¸Ð½Ð»Ð°Ð¹Ð½-Ð²Ñ‹Ð·Ð¾Ð² `Llv3;->c(Liv3;)V` (ÑÑ‚Ð¾ Ð¸ ÐµÑÑ‚ÑŒ `FirebaseAnalytics.logEvent("attack", â€¦)`) | Ð·Ð°Ð¼ÐµÐ½Ñ‘Ð½ Ð½Ð° `nop` â€” ÑÐ¾Ð±Ñ‹Ñ‚Ð¸Ðµ Ñ Ð½Ð¾Ð¼ÐµÑ€Ð¾Ð¼ Ñ‚ÐµÐ»ÐµÑ„Ð¾Ð½Ð° Ð±Ð¾Ð»ÑŒÑˆÐµ Ð½Ðµ Ð¾Ñ‚Ð¿Ñ€Ð°Ð²Ð»ÑÐµÑ‚ÑÑ |
+| `AndroidManifest.xml` | `<application>` | Ð´Ð¾Ð±Ð°Ð²Ð»ÐµÐ½Ñ‹ `firebase_analytics_collection_enabled=false`, `google_analytics_automatic_screen_reporting_enabled=false`, `firebase_crashlytics_collection_enabled=false` |
 
-### 4.4. Телеметрия отключена
+### 4.4. Ð¢ÐµÐ»ÐµÐ¼ÐµÑ‚Ñ€Ð¸Ñ Ð¾Ñ‚ÐºÐ»ÑŽÑ‡ÐµÐ½Ð°
 
-`FirebaseAnalytics.logEvent("attack", bundle)` в `AttackWorker` инлайнится компилятором: вызов идёт не через метод `logEvent`, а через `new vv3(...)` + `Llv3;->c(Liv3;)V` (строка 3218 в `AttackWorker.smali`). Патч: этот `invoke-virtual` заменён на `nop`. Дополнительно в манифест добавлены три meta-data, которые отключают сбор Analytics и Crashlytics на уровне SDK. Остальные вызовы Firebase в приложении не найдены (`logEvent`/`setUserId`/`setUserProperty` в `cc/bomber` отсутствуют).
+`FirebaseAnalytics.logEvent("attack", bundle)` Ð² `AttackWorker` Ð¸Ð½Ð»Ð°Ð¹Ð½Ð¸Ñ‚ÑÑ ÐºÐ¾Ð¼Ð¿Ð¸Ð»ÑÑ‚Ð¾Ñ€Ð¾Ð¼: Ð²Ñ‹Ð·Ð¾Ð² Ð¸Ð´Ñ‘Ñ‚ Ð½Ðµ Ñ‡ÐµÑ€ÐµÐ· Ð¼ÐµÑ‚Ð¾Ð´ `logEvent`, Ð° Ñ‡ÐµÑ€ÐµÐ· `new vv3(...)` + `Llv3;->c(Liv3;)V` (ÑÑ‚Ñ€Ð¾ÐºÐ° 3218 Ð² `AttackWorker.smali`). ÐŸÐ°Ñ‚Ñ‡: ÑÑ‚Ð¾Ñ‚ `invoke-virtual` Ð·Ð°Ð¼ÐµÐ½Ñ‘Ð½ Ð½Ð° `nop`. Ð”Ð¾Ð¿Ð¾Ð»Ð½Ð¸Ñ‚ÐµÐ»ÑŒÐ½Ð¾ Ð² Ð¼Ð°Ð½Ð¸Ñ„ÐµÑÑ‚ Ð´Ð¾Ð±Ð°Ð²Ð»ÐµÐ½Ñ‹ Ñ‚Ñ€Ð¸ meta-data, ÐºÐ¾Ñ‚Ð¾Ñ€Ñ‹Ðµ Ð¾Ñ‚ÐºÐ»ÑŽÑ‡Ð°ÑŽÑ‚ ÑÐ±Ð¾Ñ€ Analytics Ð¸ Crashlytics Ð½Ð° ÑƒÑ€Ð¾Ð²Ð½Ðµ SDK. ÐžÑÑ‚Ð°Ð»ÑŒÐ½Ñ‹Ðµ Ð²Ñ‹Ð·Ð¾Ð²Ñ‹ Firebase Ð² Ð¿Ñ€Ð¸Ð»Ð¾Ð¶ÐµÐ½Ð¸Ð¸ Ð½Ðµ Ð½Ð°Ð¹Ð´ÐµÐ½Ñ‹ (`logEvent`/`setUserId`/`setUserProperty` Ð² `cc/bomber` Ð¾Ñ‚ÑÑƒÑ‚ÑÑ‚Ð²ÑƒÑŽÑ‚).
 
-### 4.5. Собранный APK
+### 4.5. Ð¡Ð¾Ð±Ñ€Ð°Ð½Ð½Ñ‹Ð¹ APK
 
-- `work_dex/bomber_1.44_noads_signed.apk` — 5 843 458 байт, подписан debug-ключом (`work_dex/debug.keystore`), `apksigner verify` → exit 0, `aapt2 dump badging`: `cc.bomber`, versionCode 159, versionName 1.44, minSdk 24, targetSdk 37.
-- Пересборка одной командой: `powershell -ExecutionPolicy Bypass -File .\build.ps1`.
-- Установка: `adb install -r work_dex\bomber_1.44_noads_signed.apk` (подпись новая — поверх оригинальной не встанет без удаления; данные старой версии потеряются).
-- **Не проверено на устройстве** (нет подключённого эмулятора/телефона в этой сессии): статика сборки и подписи проверена; поведение при запуске — нет.
+- `work_dex/bomber_1.44_noads_signed.apk` â€” 5 843 458 Ð±Ð°Ð¹Ñ‚, Ð¿Ð¾Ð´Ð¿Ð¸ÑÐ°Ð½ debug-ÐºÐ»ÑŽÑ‡Ð¾Ð¼ (`work_dex/debug.keystore`), `apksigner verify` â†’ exit 0, `aapt2 dump badging`: `cc.bomber`, versionCode 159, versionName 1.44, minSdk 24, targetSdk 37.
+- ÐŸÐµÑ€ÐµÑÐ±Ð¾Ñ€ÐºÐ° Ð¾Ð´Ð½Ð¾Ð¹ ÐºÐ¾Ð¼Ð°Ð½Ð´Ð¾Ð¹: `powershell -ExecutionPolicy Bypass -File .\build.ps1`.
+- Ð£ÑÑ‚Ð°Ð½Ð¾Ð²ÐºÐ°: `adb install -r work_dex\bomber_1.44_noads_signed.apk` (Ð¿Ð¾Ð´Ð¿Ð¸ÑÑŒ Ð½Ð¾Ð²Ð°Ñ â€” Ð¿Ð¾Ð²ÐµÑ€Ñ… Ð¾Ñ€Ð¸Ð³Ð¸Ð½Ð°Ð»ÑŒÐ½Ð¾Ð¹ Ð½Ðµ Ð²ÑÑ‚Ð°Ð½ÐµÑ‚ Ð±ÐµÐ· ÑƒÐ´Ð°Ð»ÐµÐ½Ð¸Ñ; Ð´Ð°Ð½Ð½Ñ‹Ðµ ÑÑ‚Ð°Ñ€Ð¾Ð¹ Ð²ÐµÑ€ÑÐ¸Ð¸ Ð¿Ð¾Ñ‚ÐµÑ€ÑÑŽÑ‚ÑÑ).
+- **ÐÐµ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐµÐ½Ð¾ Ð½Ð° ÑƒÑÑ‚Ñ€Ð¾Ð¹ÑÑ‚Ð²Ðµ** (Ð½ÐµÑ‚ Ð¿Ð¾Ð´ÐºÐ»ÑŽÑ‡Ñ‘Ð½Ð½Ð¾Ð³Ð¾ ÑÐ¼ÑƒÐ»ÑÑ‚Ð¾Ñ€Ð°/Ñ‚ÐµÐ»ÐµÑ„Ð¾Ð½Ð° Ð² ÑÑ‚Ð¾Ð¹ ÑÐµÑÑÐ¸Ð¸): ÑÑ‚Ð°Ñ‚Ð¸ÐºÐ° ÑÐ±Ð¾Ñ€ÐºÐ¸ Ð¸ Ð¿Ð¾Ð´Ð¿Ð¸ÑÐ¸ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐµÐ½Ð°; Ð¿Ð¾Ð²ÐµÐ´ÐµÐ½Ð¸Ðµ Ð¿Ñ€Ð¸ Ð·Ð°Ð¿ÑƒÑÐºÐµ â€” Ð½ÐµÑ‚.
 
-Что ещё можно вырезать при желании (не сделано, требует решения): `Story`-промо, `telegramIcon`/подписку на канал (`Config.enableSubscribeChannel`), сами `f4`/`s4` модели; проще всего — подменить серверный `Static` (ответ `/repositories`/`/ota_update`), где `advertising.active=false`.
+Ð§Ñ‚Ð¾ ÐµÑ‰Ñ‘ Ð¼Ð¾Ð¶Ð½Ð¾ Ð²Ñ‹Ñ€ÐµÐ·Ð°Ñ‚ÑŒ Ð¿Ñ€Ð¸ Ð¶ÐµÐ»Ð°Ð½Ð¸Ð¸ (Ð½Ðµ ÑÐ´ÐµÐ»Ð°Ð½Ð¾, Ñ‚Ñ€ÐµÐ±ÑƒÐµÑ‚ Ñ€ÐµÑˆÐµÐ½Ð¸Ñ): `Story`-Ð¿Ñ€Ð¾Ð¼Ð¾, `telegramIcon`/Ð¿Ð¾Ð´Ð¿Ð¸ÑÐºÑƒ Ð½Ð° ÐºÐ°Ð½Ð°Ð» (`Config.enableSubscribeChannel`), ÑÐ°Ð¼Ð¸ `f4`/`s4` Ð¼Ð¾Ð´ÐµÐ»Ð¸; Ð¿Ñ€Ð¾Ñ‰Ðµ Ð²ÑÐµÐ³Ð¾ â€” Ð¿Ð¾Ð´Ð¼ÐµÐ½Ð¸Ñ‚ÑŒ ÑÐµÑ€Ð²ÐµÑ€Ð½Ñ‹Ð¹ `Static` (Ð¾Ñ‚Ð²ÐµÑ‚ `/repositories`/`/ota_update`), Ð³Ð´Ðµ `advertising.active=false`.
 
 ---
 
-## 5. Как починить сервисы (план)
+## 5. ÐšÐ°Ðº Ð¿Ð¾Ñ‡Ð¸Ð½Ð¸Ñ‚ÑŒ ÑÐµÑ€Ð²Ð¸ÑÑ‹ (Ð¿Ð»Ð°Ð½)
 
-### 5.1. Быстрый и правильный путь — свой удалённый список
+### 5.1. Ð‘Ñ‹ÑÑ‚Ñ€Ñ‹Ð¹ Ð¸ Ð¿Ñ€Ð°Ð²Ð¸Ð»ÑŒÐ½Ñ‹Ð¹ Ð¿ÑƒÑ‚ÑŒ â€” ÑÐ²Ð¾Ð¹ ÑƒÐ´Ð°Ð»Ñ‘Ð½Ð½Ñ‹Ð¹ ÑÐ¿Ð¸ÑÐ¾Ðº
 
-Приложение **всегда** тянет `jsonServicesUrl` (см. §2.3, `j00` case 4) и парсит JSON как список `RemoteService`. Достаточно подменить одну строку в smali:
+ÐŸÑ€Ð¸Ð»Ð¾Ð¶ÐµÐ½Ð¸Ðµ **Ð²ÑÐµÐ³Ð´Ð°** Ñ‚ÑÐ½ÐµÑ‚ `jsonServicesUrl` (ÑÐ¼. Â§2.3, `j00` case 4) Ð¸ Ð¿Ð°Ñ€ÑÐ¸Ñ‚ JSON ÐºÐ°Ðº ÑÐ¿Ð¸ÑÐ¾Ðº `RemoteService`. Ð”Ð¾ÑÑ‚Ð°Ñ‚Ð¾Ñ‡Ð½Ð¾ Ð¿Ð¾Ð´Ð¼ÐµÐ½Ð¸Ñ‚ÑŒ Ð¾Ð´Ð½Ñƒ ÑÑ‚Ñ€Ð¾ÐºÑƒ Ð² smali:
 
-- файл: `work_dex/apktool_out/smali/zc.smali`; найти литерал `https://wavteam.github.io/static/services.json` (в `zc.<init>`/статике; в исходнике — `zc.java:70` и `zc.java:114`) и заменить на свой HTTPS URL (например `https://your-host.example/services.json`), пересобрать `build.ps1`.
+- Ñ„Ð°Ð¹Ð»: `work_dex/apktool_out/smali/zc.smali`; Ð½Ð°Ð¹Ñ‚Ð¸ Ð»Ð¸Ñ‚ÐµÑ€Ð°Ð» `https://wavteam.github.io/static/services.json` (Ð² `zc.<init>`/ÑÑ‚Ð°Ñ‚Ð¸ÐºÐµ; Ð² Ð¸ÑÑ…Ð¾Ð´Ð½Ð¸ÐºÐµ â€” `zc.java:70` Ð¸ `zc.java:114`) Ð¸ Ð·Ð°Ð¼ÐµÐ½Ð¸Ñ‚ÑŒ Ð½Ð° ÑÐ²Ð¾Ð¹ HTTPS URL (Ð½Ð°Ð¿Ñ€Ð¸Ð¼ÐµÑ€ `https://your-host.example/services.json`), Ð¿ÐµÑ€ÐµÑÐ¾Ð±Ñ€Ð°Ñ‚ÑŒ `build.ps1`.
 
-Либо, не патча, — включить в настройках приложения тумблер удалённых сервисов (`remote_services` = true) и добавить свой URL в `remote_services_url` (prefs, `Set<String>`; из UI это делает серверная конфигурация). Патч URL проще и надёжнее.
+Ð›Ð¸Ð±Ð¾, Ð½Ðµ Ð¿Ð°Ñ‚Ñ‡Ð°, â€” Ð²ÐºÐ»ÑŽÑ‡Ð¸Ñ‚ÑŒ Ð² Ð½Ð°ÑÑ‚Ñ€Ð¾Ð¹ÐºÐ°Ñ… Ð¿Ñ€Ð¸Ð»Ð¾Ð¶ÐµÐ½Ð¸Ñ Ñ‚ÑƒÐ¼Ð±Ð»ÐµÑ€ ÑƒÐ´Ð°Ð»Ñ‘Ð½Ð½Ñ‹Ñ… ÑÐµÑ€Ð²Ð¸ÑÐ¾Ð² (`remote_services` = true) Ð¸ Ð´Ð¾Ð±Ð°Ð²Ð¸Ñ‚ÑŒ ÑÐ²Ð¾Ð¹ URL Ð² `remote_services_url` (prefs, `Set<String>`; Ð¸Ð· UI ÑÑ‚Ð¾ Ð´ÐµÐ»Ð°ÐµÑ‚ ÑÐµÑ€Ð²ÐµÑ€Ð½Ð°Ñ ÐºÐ¾Ð½Ñ„Ð¸Ð³ÑƒÑ€Ð°Ñ†Ð¸Ñ). ÐŸÐ°Ñ‚Ñ‡ URL Ð¿Ñ€Ð¾Ñ‰Ðµ Ð¸ Ð½Ð°Ð´Ñ‘Ð¶Ð½ÐµÐµ.
 
-**Формат JSON** (ces list, схема `cc.bomber.services.repository.remote.RemoteService`):
+**Ð¤Ð¾Ñ€Ð¼Ð°Ñ‚ JSON** (ces list, ÑÑ…ÐµÐ¼Ð° `cc.bomber.services.repository.remote.RemoteService`):
 
 ```json
 [
@@ -203,111 +205,111 @@
 ```
 
 - `type`: `SMS` / `CALL` / `ALL` (enum `ul2`).
-- `phone_codes`: массив кодов стран (`[7]`, `[380]`, `[375]`, …); пустой массив = все страны.
-- `requests`: последовательность запросов (первый/основной; остальные — по логике `RemoteService`), поля `method`, `url`, `json`, `params`, `data`, `headers`. Верхнеуровневые `method/url/json/params/data/headers` — запасной вариант, если `requests` пуст.
-- Плейсхолдеры номера в строках: `{phone}` и `{full_phone}` (как встроенные `dz2`/`pa0` используют `{phone}` / `{full_phone}` / маску `+7 (***) ***-**-**`); телефон передаётся в формате страны без `+`.
-- Хостинг: обычный HTTPS, без авторизации, отдача `application/json`; сертификат валидный (OkHttp проверяет TLS; ошибки SSL в WebView игнорируются, но OkHttp — нет).
+- `phone_codes`: Ð¼Ð°ÑÑÐ¸Ð² ÐºÐ¾Ð´Ð¾Ð² ÑÑ‚Ñ€Ð°Ð½ (`[7]`, `[380]`, `[375]`, â€¦); Ð¿ÑƒÑÑ‚Ð¾Ð¹ Ð¼Ð°ÑÑÐ¸Ð² = Ð²ÑÐµ ÑÑ‚Ñ€Ð°Ð½Ñ‹.
+- `requests`: Ð¿Ð¾ÑÐ»ÐµÐ´Ð¾Ð²Ð°Ñ‚ÐµÐ»ÑŒÐ½Ð¾ÑÑ‚ÑŒ Ð·Ð°Ð¿Ñ€Ð¾ÑÐ¾Ð² (Ð¿ÐµÑ€Ð²Ñ‹Ð¹/Ð¾ÑÐ½Ð¾Ð²Ð½Ð¾Ð¹; Ð¾ÑÑ‚Ð°Ð»ÑŒÐ½Ñ‹Ðµ â€” Ð¿Ð¾ Ð»Ð¾Ð³Ð¸ÐºÐµ `RemoteService`), Ð¿Ð¾Ð»Ñ `method`, `url`, `json`, `params`, `data`, `headers`. Ð’ÐµÑ€Ñ…Ð½ÐµÑƒÑ€Ð¾Ð²Ð½ÐµÐ²Ñ‹Ðµ `method/url/json/params/data/headers` â€” Ð·Ð°Ð¿Ð°ÑÐ½Ð¾Ð¹ Ð²Ð°Ñ€Ð¸Ð°Ð½Ñ‚, ÐµÑÐ»Ð¸ `requests` Ð¿ÑƒÑÑ‚.
+- ÐŸÐ»ÐµÐ¹ÑÑ…Ð¾Ð»Ð´ÐµÑ€Ñ‹ Ð½Ð¾Ð¼ÐµÑ€Ð° Ð² ÑÑ‚Ñ€Ð¾ÐºÐ°Ñ…: `{phone}` Ð¸ `{full_phone}` (ÐºÐ°Ðº Ð²ÑÑ‚Ñ€Ð¾ÐµÐ½Ð½Ñ‹Ðµ `dz2`/`pa0` Ð¸ÑÐ¿Ð¾Ð»ÑŒÐ·ÑƒÑŽÑ‚ `{phone}` / `{full_phone}` / Ð¼Ð°ÑÐºÑƒ `+7 (***) ***-**-**`); Ñ‚ÐµÐ»ÐµÑ„Ð¾Ð½ Ð¿ÐµÑ€ÐµÐ´Ð°Ñ‘Ñ‚ÑÑ Ð² Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚Ðµ ÑÑ‚Ñ€Ð°Ð½Ñ‹ Ð±ÐµÐ· `+`.
+- Ð¥Ð¾ÑÑ‚Ð¸Ð½Ð³: Ð¾Ð±Ñ‹Ñ‡Ð½Ñ‹Ð¹ HTTPS, Ð±ÐµÐ· Ð°Ð²Ñ‚Ð¾Ñ€Ð¸Ð·Ð°Ñ†Ð¸Ð¸, Ð¾Ñ‚Ð´Ð°Ñ‡Ð° `application/json`; ÑÐµÑ€Ñ‚Ð¸Ñ„Ð¸ÐºÐ°Ñ‚ Ð²Ð°Ð»Ð¸Ð´Ð½Ñ‹Ð¹ (OkHttp Ð¿Ñ€Ð¾Ð²ÐµÑ€ÑÐµÑ‚ TLS; Ð¾ÑˆÐ¸Ð±ÐºÐ¸ SSL Ð² WebView Ð¸Ð³Ð½Ð¾Ñ€Ð¸Ñ€ÑƒÑŽÑ‚ÑÑ, Ð½Ð¾ OkHttp â€” Ð½ÐµÑ‚).
 
-### 5.2. Чем наполнять сервисы (иначе список снова умрёт)
+### 5.2. Ð§ÐµÐ¼ Ð½Ð°Ð¿Ð¾Ð»Ð½ÑÑ‚ÑŒ ÑÐµÑ€Ð²Ð¸ÑÑ‹ (Ð¸Ð½Ð°Ñ‡Ðµ ÑÐ¿Ð¸ÑÐ¾Ðº ÑÐ½Ð¾Ð²Ð° ÑƒÐ¼Ñ€Ñ‘Ñ‚)
 
-1. **Не тащить старые снимки.** Брать только актуальные эндпоинты: «отправить код/зарегистрироваться/восстановить пароль» на сайтах, где нет капчи и вход по одному номеру.
-2. Снимать запрос заново через mitmproxy/Charles с телефона/браузера по своему тесту: нужны только публичные заголовки (`User-Agent`, `Content-Type`, `Origin`, `Referer`, `X-Requested-With`, `Accept`), без `Cookie` с чужой сессией и без CSRF-токенов, привязанных к форме. Если сервис требует CSRF/cookie с формы — он не выражается одним шаблоном (нужна двухшаговая цепочка: GET формы → вытащить токен → POST; в `RemoteService` это не поддержано — либо `requests` с плейсхолдерами, либо отбрасывать).
-3. Проверять ответ: 200/201/202 с ожидаемым JSON/текстом, а не «редирект на капчу». Желательно мониторить список (health-check) и убирать отвалившиеся.
-4. Для звонков — `type: "CALL"` (эндпоинты «перезвоните мне»/callback), для сайтов с обязательным JS/капчей — только через `WebViewActivity` (browser-attack, в `AttackWorker` `browser_attacks`) или не использовать.
-5. Локально быстрое обновление без хостинга: переписать `work_dex/apktool_out/assets/services.json` в том же формате (и пересобрать) — но это только при переустановке; удалённый URL удобнее.
+1. **ÐÐµ Ñ‚Ð°Ñ‰Ð¸Ñ‚ÑŒ ÑÑ‚Ð°Ñ€Ñ‹Ðµ ÑÐ½Ð¸Ð¼ÐºÐ¸.** Ð‘Ñ€Ð°Ñ‚ÑŒ Ñ‚Ð¾Ð»ÑŒÐºÐ¾ Ð°ÐºÑ‚ÑƒÐ°Ð»ÑŒÐ½Ñ‹Ðµ ÑÐ½Ð´Ð¿Ð¾Ð¸Ð½Ñ‚Ñ‹: Â«Ð¾Ñ‚Ð¿Ñ€Ð°Ð²Ð¸Ñ‚ÑŒ ÐºÐ¾Ð´/Ð·Ð°Ñ€ÐµÐ³Ð¸ÑÑ‚Ñ€Ð¸Ñ€Ð¾Ð²Ð°Ñ‚ÑŒÑÑ/Ð²Ð¾ÑÑÑ‚Ð°Ð½Ð¾Ð²Ð¸Ñ‚ÑŒ Ð¿Ð°Ñ€Ð¾Ð»ÑŒÂ» Ð½Ð° ÑÐ°Ð¹Ñ‚Ð°Ñ…, Ð³Ð´Ðµ Ð½ÐµÑ‚ ÐºÐ°Ð¿Ñ‡Ð¸ Ð¸ Ð²Ñ…Ð¾Ð´ Ð¿Ð¾ Ð¾Ð´Ð½Ð¾Ð¼Ñƒ Ð½Ð¾Ð¼ÐµÑ€Ñƒ.
+2. Ð¡Ð½Ð¸Ð¼Ð°Ñ‚ÑŒ Ð·Ð°Ð¿Ñ€Ð¾Ñ Ð·Ð°Ð½Ð¾Ð²Ð¾ Ñ‡ÐµÑ€ÐµÐ· mitmproxy/Charles Ñ Ñ‚ÐµÐ»ÐµÑ„Ð¾Ð½Ð°/Ð±Ñ€Ð°ÑƒÐ·ÐµÑ€Ð° Ð¿Ð¾ ÑÐ²Ð¾ÐµÐ¼Ñƒ Ñ‚ÐµÑÑ‚Ñƒ: Ð½ÑƒÐ¶Ð½Ñ‹ Ñ‚Ð¾Ð»ÑŒÐºÐ¾ Ð¿ÑƒÐ±Ð»Ð¸Ñ‡Ð½Ñ‹Ðµ Ð·Ð°Ð³Ð¾Ð»Ð¾Ð²ÐºÐ¸ (`User-Agent`, `Content-Type`, `Origin`, `Referer`, `X-Requested-With`, `Accept`), Ð±ÐµÐ· `Cookie` Ñ Ñ‡ÑƒÐ¶Ð¾Ð¹ ÑÐµÑÑÐ¸ÐµÐ¹ Ð¸ Ð±ÐµÐ· CSRF-Ñ‚Ð¾ÐºÐµÐ½Ð¾Ð², Ð¿Ñ€Ð¸Ð²ÑÐ·Ð°Ð½Ð½Ñ‹Ñ… Ðº Ñ„Ð¾Ñ€Ð¼Ðµ. Ð•ÑÐ»Ð¸ ÑÐµÑ€Ð²Ð¸Ñ Ñ‚Ñ€ÐµÐ±ÑƒÐµÑ‚ CSRF/cookie Ñ Ñ„Ð¾Ñ€Ð¼Ñ‹ â€” Ð¾Ð½ Ð½Ðµ Ð²Ñ‹Ñ€Ð°Ð¶Ð°ÐµÑ‚ÑÑ Ð¾Ð´Ð½Ð¸Ð¼ ÑˆÐ°Ð±Ð»Ð¾Ð½Ð¾Ð¼ (Ð½ÑƒÐ¶Ð½Ð° Ð´Ð²ÑƒÑ…ÑˆÐ°Ð³Ð¾Ð²Ð°Ñ Ñ†ÐµÐ¿Ð¾Ñ‡ÐºÐ°: GET Ñ„Ð¾Ñ€Ð¼Ñ‹ â†’ Ð²Ñ‹Ñ‚Ð°Ñ‰Ð¸Ñ‚ÑŒ Ñ‚Ð¾ÐºÐµÐ½ â†’ POST; Ð² `RemoteService` ÑÑ‚Ð¾ Ð½Ðµ Ð¿Ð¾Ð´Ð´ÐµÑ€Ð¶Ð°Ð½Ð¾ â€” Ð»Ð¸Ð±Ð¾ `requests` Ñ Ð¿Ð»ÐµÐ¹ÑÑ…Ð¾Ð»Ð´ÐµÑ€Ð°Ð¼Ð¸, Ð»Ð¸Ð±Ð¾ Ð¾Ñ‚Ð±Ñ€Ð°ÑÑ‹Ð²Ð°Ñ‚ÑŒ).
+3. ÐŸÑ€Ð¾Ð²ÐµÑ€ÑÑ‚ÑŒ Ð¾Ñ‚Ð²ÐµÑ‚: 200/201/202 Ñ Ð¾Ð¶Ð¸Ð´Ð°ÐµÐ¼Ñ‹Ð¼ JSON/Ñ‚ÐµÐºÑÑ‚Ð¾Ð¼, Ð° Ð½Ðµ Â«Ñ€ÐµÐ´Ð¸Ñ€ÐµÐºÑ‚ Ð½Ð° ÐºÐ°Ð¿Ñ‡ÑƒÂ». Ð–ÐµÐ»Ð°Ñ‚ÐµÐ»ÑŒÐ½Ð¾ Ð¼Ð¾Ð½Ð¸Ñ‚Ð¾Ñ€Ð¸Ñ‚ÑŒ ÑÐ¿Ð¸ÑÐ¾Ðº (health-check) Ð¸ ÑƒÐ±Ð¸Ñ€Ð°Ñ‚ÑŒ Ð¾Ñ‚Ð²Ð°Ð»Ð¸Ð²ÑˆÐ¸ÐµÑÑ.
+4. Ð”Ð»Ñ Ð·Ð²Ð¾Ð½ÐºÐ¾Ð² â€” `type: "CALL"` (ÑÐ½Ð´Ð¿Ð¾Ð¸Ð½Ñ‚Ñ‹ Â«Ð¿ÐµÑ€ÐµÐ·Ð²Ð¾Ð½Ð¸Ñ‚Ðµ Ð¼Ð½ÐµÂ»/callback), Ð´Ð»Ñ ÑÐ°Ð¹Ñ‚Ð¾Ð² Ñ Ð¾Ð±ÑÐ·Ð°Ñ‚ÐµÐ»ÑŒÐ½Ñ‹Ð¼ JS/ÐºÐ°Ð¿Ñ‡ÐµÐ¹ â€” Ñ‚Ð¾Ð»ÑŒÐºÐ¾ Ñ‡ÐµÑ€ÐµÐ· `WebViewActivity` (browser-attack, Ð² `AttackWorker` `browser_attacks`) Ð¸Ð»Ð¸ Ð½Ðµ Ð¸ÑÐ¿Ð¾Ð»ÑŒÐ·Ð¾Ð²Ð°Ñ‚ÑŒ.
+5. Ð›Ð¾ÐºÐ°Ð»ÑŒÐ½Ð¾ Ð±Ñ‹ÑÑ‚Ñ€Ð¾Ðµ Ð¾Ð±Ð½Ð¾Ð²Ð»ÐµÐ½Ð¸Ðµ Ð±ÐµÐ· Ñ…Ð¾ÑÑ‚Ð¸Ð½Ð³Ð°: Ð¿ÐµÑ€ÐµÐ¿Ð¸ÑÐ°Ñ‚ÑŒ `work_dex/apktool_out/assets/services.json` Ð² Ñ‚Ð¾Ð¼ Ð¶Ðµ Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚Ðµ (Ð¸ Ð¿ÐµÑ€ÐµÑÐ¾Ð±Ñ€Ð°Ñ‚ÑŒ) â€” Ð½Ð¾ ÑÑ‚Ð¾ Ñ‚Ð¾Ð»ÑŒÐºÐ¾ Ð¿Ñ€Ð¸ Ð¿ÐµÑ€ÐµÑƒÑÑ‚Ð°Ð½Ð¾Ð²ÐºÐµ; ÑƒÐ´Ð°Ð»Ñ‘Ð½Ð½Ñ‹Ð¹ URL ÑƒÐ´Ð¾Ð±Ð½ÐµÐµ.
 
-### 5.3. Что сделать с `assets/services.json` (2 сервиса)
+### 5.3. Ð§Ñ‚Ð¾ ÑÐ´ÐµÐ»Ð°Ñ‚ÑŒ Ñ `assets/services.json` (2 ÑÐµÑ€Ð²Ð¸ÑÐ°)
 
-- `ecco.ru` (`POST /ajax/ajax.php`, `ajax_event=set_auth_type`, `auth_type=phone`, `phone_login=+7 (***) ***-**-**`) — снять заново cookies/CSRF (в файле старые `PHPSESSID`/csrf) или заменить сервис.
-- `erck.ru` (`GET /ajax/sms_code.php`, `action=send`, `phone=+7(***)***-****`, `via_call=0`, `registration=1`, `hh=5b4ca24d86513c145286b68f47848447`) — токен `hh` и `PHPSESSID` устарели; получить свежие с сайта или заменить.
+- `ecco.ru` (`POST /ajax/ajax.php`, `ajax_event=set_auth_type`, `auth_type=phone`, `phone_login=+7 (***) ***-**-**`) â€” ÑÐ½ÑÑ‚ÑŒ Ð·Ð°Ð½Ð¾Ð²Ð¾ cookies/CSRF (Ð² Ñ„Ð°Ð¹Ð»Ðµ ÑÑ‚Ð°Ñ€Ñ‹Ðµ `PHPSESSID`/csrf) Ð¸Ð»Ð¸ Ð·Ð°Ð¼ÐµÐ½Ð¸Ñ‚ÑŒ ÑÐµÑ€Ð²Ð¸Ñ.
+- `erck.ru` (`GET /ajax/sms_code.php`, `action=send`, `phone=+7(***)***-****`, `via_call=0`, `registration=1`, `hh=5b4ca24d86513c145286b68f47848447`) â€” Ñ‚Ð¾ÐºÐµÐ½ `hh` Ð¸ `PHPSESSID` ÑƒÑÑ‚Ð°Ñ€ÐµÐ»Ð¸; Ð¿Ð¾Ð»ÑƒÑ‡Ð¸Ñ‚ÑŒ ÑÐ²ÐµÐ¶Ð¸Ðµ Ñ ÑÐ°Ð¹Ñ‚Ð° Ð¸Ð»Ð¸ Ð·Ð°Ð¼ÐµÐ½Ð¸Ñ‚ÑŒ.
 
-### 5.3.1. Ограничение: двухшаговые сервисы
+### 5.3.1. ÐžÐ³Ñ€Ð°Ð½Ð¸Ñ‡ÐµÐ½Ð¸Ðµ: Ð´Ð²ÑƒÑ…ÑˆÐ°Ð³Ð¾Ð²Ñ‹Ðµ ÑÐµÑ€Ð²Ð¸ÑÑ‹
 
-`RemoteService`/`RemoteRequest` — это один запрос (плюс поля), без цепочки «GET формы → вытащить CSRF/cookie → POST». Сервисы, где токен привязан к сессии формы, в этот формат не выражаются: их нужно либо отбрасывать, либо писать отдельный класс-наследник `et2` (двухшаговая логика), либо использовать browser-attack (`WebViewActivity`). При наполнении списка проверяйте, что запрос проходит без предварительного GET.
+`RemoteService`/`RemoteRequest` â€” ÑÑ‚Ð¾ Ð¾Ð´Ð¸Ð½ Ð·Ð°Ð¿Ñ€Ð¾Ñ (Ð¿Ð»ÑŽÑ Ð¿Ð¾Ð»Ñ), Ð±ÐµÐ· Ñ†ÐµÐ¿Ð¾Ñ‡ÐºÐ¸ Â«GET Ñ„Ð¾Ñ€Ð¼Ñ‹ â†’ Ð²Ñ‹Ñ‚Ð°Ñ‰Ð¸Ñ‚ÑŒ CSRF/cookie â†’ POSTÂ». Ð¡ÐµÑ€Ð²Ð¸ÑÑ‹, Ð³Ð´Ðµ Ñ‚Ð¾ÐºÐµÐ½ Ð¿Ñ€Ð¸Ð²ÑÐ·Ð°Ð½ Ðº ÑÐµÑÑÐ¸Ð¸ Ñ„Ð¾Ñ€Ð¼Ñ‹, Ð² ÑÑ‚Ð¾Ñ‚ Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚ Ð½Ðµ Ð²Ñ‹Ñ€Ð°Ð¶Ð°ÑŽÑ‚ÑÑ: Ð¸Ñ… Ð½ÑƒÐ¶Ð½Ð¾ Ð»Ð¸Ð±Ð¾ Ð¾Ñ‚Ð±Ñ€Ð°ÑÑ‹Ð²Ð°Ñ‚ÑŒ, Ð»Ð¸Ð±Ð¾ Ð¿Ð¸ÑÐ°Ñ‚ÑŒ Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ñ‹Ð¹ ÐºÐ»Ð°ÑÑ-Ð½Ð°ÑÐ»ÐµÐ´Ð½Ð¸Ðº `et2` (Ð´Ð²ÑƒÑ…ÑˆÐ°Ð³Ð¾Ð²Ð°Ñ Ð»Ð¾Ð³Ð¸ÐºÐ°), Ð»Ð¸Ð±Ð¾ Ð¸ÑÐ¿Ð¾Ð»ÑŒÐ·Ð¾Ð²Ð°Ñ‚ÑŒ browser-attack (`WebViewActivity`). ÐŸÑ€Ð¸ Ð½Ð°Ð¿Ð¾Ð»Ð½ÐµÐ½Ð¸Ð¸ ÑÐ¿Ð¸ÑÐºÐ° Ð¿Ñ€Ð¾Ð²ÐµÑ€ÑÐ¹Ñ‚Ðµ, Ñ‡Ñ‚Ð¾ Ð·Ð°Ð¿Ñ€Ð¾Ñ Ð¿Ñ€Ð¾Ñ…Ð¾Ð´Ð¸Ñ‚ Ð±ÐµÐ· Ð¿Ñ€ÐµÐ´Ð²Ð°Ñ€Ð¸Ñ‚ÐµÐ»ÑŒÐ½Ð¾Ð³Ð¾ GET.
 
-### 5.4. Обязательные ограничения
+### 5.4. ÐžÐ±ÑÐ·Ð°Ñ‚ÐµÐ»ÑŒÐ½Ñ‹Ðµ Ð¾Ð³Ñ€Ð°Ð½Ð¸Ñ‡ÐµÐ½Ð¸Ñ
 
-- Атака должна идти только на собственный номер/стенд: рассылка чужим номерам нарушает ToS сайтов и закон о связи; часть эндпоинтов — банковские OTP (`online.raiffeisen.ru`, `online.sberbank.ru`, `alfabank.ru`, `id.tbank.ru`, `tas2u.tascombank.ua`) — их вообще не трогать, это квалифицируется как попытка мошенничества.
-- Проверка только на себе: `adb install`, лог `logcat -s Attack` (теги `Attack`, `Generate fake credentials`, `Attack ended`), сверять SMS на своём номере.
+- ÐÑ‚Ð°ÐºÐ° Ð´Ð¾Ð»Ð¶Ð½Ð° Ð¸Ð´Ñ‚Ð¸ Ñ‚Ð¾Ð»ÑŒÐºÐ¾ Ð½Ð° ÑÐ¾Ð±ÑÑ‚Ð²ÐµÐ½Ð½Ñ‹Ð¹ Ð½Ð¾Ð¼ÐµÑ€/ÑÑ‚ÐµÐ½Ð´: Ñ€Ð°ÑÑÑ‹Ð»ÐºÐ° Ñ‡ÑƒÐ¶Ð¸Ð¼ Ð½Ð¾Ð¼ÐµÑ€Ð°Ð¼ Ð½Ð°Ñ€ÑƒÑˆÐ°ÐµÑ‚ ToS ÑÐ°Ð¹Ñ‚Ð¾Ð² Ð¸ Ð·Ð°ÐºÐ¾Ð½ Ð¾ ÑÐ²ÑÐ·Ð¸; Ñ‡Ð°ÑÑ‚ÑŒ ÑÐ½Ð´Ð¿Ð¾Ð¸Ð½Ñ‚Ð¾Ð² â€” Ð±Ð°Ð½ÐºÐ¾Ð²ÑÐºÐ¸Ðµ OTP (`online.raiffeisen.ru`, `online.sberbank.ru`, `alfabank.ru`, `id.tbank.ru`, `tas2u.tascombank.ua`) â€” Ð¸Ñ… Ð²Ð¾Ð¾Ð±Ñ‰Ðµ Ð½Ðµ Ñ‚Ñ€Ð¾Ð³Ð°Ñ‚ÑŒ, ÑÑ‚Ð¾ ÐºÐ²Ð°Ð»Ð¸Ñ„Ð¸Ñ†Ð¸Ñ€ÑƒÐµÑ‚ÑÑ ÐºÐ°Ðº Ð¿Ð¾Ð¿Ñ‹Ñ‚ÐºÐ° Ð¼Ð¾ÑˆÐµÐ½Ð½Ð¸Ñ‡ÐµÑÑ‚Ð²Ð°.
+- ÐŸÑ€Ð¾Ð²ÐµÑ€ÐºÐ° Ñ‚Ð¾Ð»ÑŒÐºÐ¾ Ð½Ð° ÑÐµÐ±Ðµ: `adb install`, Ð»Ð¾Ð³ `logcat -s Attack` (Ñ‚ÐµÐ³Ð¸ `Attack`, `Generate fake credentials`, `Attack ended`), ÑÐ²ÐµÑ€ÑÑ‚ÑŒ SMS Ð½Ð° ÑÐ²Ð¾Ñ‘Ð¼ Ð½Ð¾Ð¼ÐµÑ€Ðµ.
 
-### 5.5. Почему это сработает
+### 5.5. ÐŸÐ¾Ñ‡ÐµÐ¼Ñƒ ÑÑ‚Ð¾ ÑÑ€Ð°Ð±Ð¾Ñ‚Ð°ÐµÑ‚
 
-Сервисный слой (`se1`/`na0`/`RemoteRequest`) уже умеет произвольные `method/url/headers/params/data/json` с подстановкой телефона и пишет запросы через тот же OkHttp-клиент (с прокси и callback-ретраями). Единственная «несовременная» точка — источник списка; подмена `jsonServicesUrl` оживляет обновление без пересборки логики. Если нужен полноценный fix, следующий шаг — небольшой скрипт-валидатор, который раз в сутки гоняет ваш список по тестовому номеру и выкидывает мёртвые.
+Ð¡ÐµÑ€Ð²Ð¸ÑÐ½Ñ‹Ð¹ ÑÐ»Ð¾Ð¹ (`se1`/`na0`/`RemoteRequest`) ÑƒÐ¶Ðµ ÑƒÐ¼ÐµÐµÑ‚ Ð¿Ñ€Ð¾Ð¸Ð·Ð²Ð¾Ð»ÑŒÐ½Ñ‹Ðµ `method/url/headers/params/data/json` Ñ Ð¿Ð¾Ð´ÑÑ‚Ð°Ð½Ð¾Ð²ÐºÐ¾Ð¹ Ñ‚ÐµÐ»ÐµÑ„Ð¾Ð½Ð° Ð¸ Ð¿Ð¸ÑˆÐµÑ‚ Ð·Ð°Ð¿Ñ€Ð¾ÑÑ‹ Ñ‡ÐµÑ€ÐµÐ· Ñ‚Ð¾Ñ‚ Ð¶Ðµ OkHttp-ÐºÐ»Ð¸ÐµÐ½Ñ‚ (Ñ Ð¿Ñ€Ð¾ÐºÑÐ¸ Ð¸ callback-Ñ€ÐµÑ‚Ñ€Ð°ÑÐ¼Ð¸). Ð•Ð´Ð¸Ð½ÑÑ‚Ð²ÐµÐ½Ð½Ð°Ñ Â«Ð½ÐµÑÐ¾Ð²Ñ€ÐµÐ¼ÐµÐ½Ð½Ð°ÑÂ» Ñ‚Ð¾Ñ‡ÐºÐ° â€” Ð¸ÑÑ‚Ð¾Ñ‡Ð½Ð¸Ðº ÑÐ¿Ð¸ÑÐºÐ°; Ð¿Ð¾Ð´Ð¼ÐµÐ½Ð° `jsonServicesUrl` Ð¾Ð¶Ð¸Ð²Ð»ÑÐµÑ‚ Ð¾Ð±Ð½Ð¾Ð²Ð»ÐµÐ½Ð¸Ðµ Ð±ÐµÐ· Ð¿ÐµÑ€ÐµÑÐ±Ð¾Ñ€ÐºÐ¸ Ð»Ð¾Ð³Ð¸ÐºÐ¸. Ð•ÑÐ»Ð¸ Ð½ÑƒÐ¶ÐµÐ½ Ð¿Ð¾Ð»Ð½Ð¾Ñ†ÐµÐ½Ð½Ñ‹Ð¹ fix, ÑÐ»ÐµÐ´ÑƒÑŽÑ‰Ð¸Ð¹ ÑˆÐ°Ð³ â€” Ð½ÐµÐ±Ð¾Ð»ÑŒÑˆÐ¾Ð¹ ÑÐºÑ€Ð¸Ð¿Ñ‚-Ð²Ð°Ð»Ð¸Ð´Ð°Ñ‚Ð¾Ñ€, ÐºÐ¾Ñ‚Ð¾Ñ€Ñ‹Ð¹ Ñ€Ð°Ð· Ð² ÑÑƒÑ‚ÐºÐ¸ Ð³Ð¾Ð½ÑÐµÑ‚ Ð²Ð°Ñˆ ÑÐ¿Ð¸ÑÐ¾Ðº Ð¿Ð¾ Ñ‚ÐµÑÑ‚Ð¾Ð²Ð¾Ð¼Ñƒ Ð½Ð¾Ð¼ÐµÑ€Ñƒ Ð¸ Ð²Ñ‹ÐºÐ¸Ð´Ñ‹Ð²Ð°ÐµÑ‚ Ð¼Ñ‘Ñ€Ñ‚Ð²Ñ‹Ðµ.
 
-### 5.6. Усиление спама — что сделано (версия 2026-12-14)
+### 5.6. Ð£ÑÐ¸Ð»ÐµÐ½Ð¸Ðµ ÑÐ¿Ð°Ð¼Ð° â€” Ñ‡Ñ‚Ð¾ ÑÐ´ÐµÐ»Ð°Ð½Ð¾ (Ð²ÐµÑ€ÑÐ¸Ñ 2026-12-14)
 
-1. **Проведена живость 321 хоста-цели** (`work_dex/probe_results.json`): 269 отвечают (≈230 с кодом 2xx/3xx) — то есть сайт жив, а умирает именно шаблон (cookie/CSRF); мёртвых ~50.
-2. **Из живых собран кураторский список** на 46 сервисов в формате `RemoteService`: простые (без привязанных cookie/CSRF — `api.apteka.ru`, `api.pik.ru`, `api.t2.ru`, `auth.1tv.ru`, `api.eda1.ru`, `lk.nopaper.ru`, …) — точный шаблон; из гигантских классов `dz2`/`pa0` добраны масочные эндпоинты (`4lapy.ru`, `id.skyeng.ru`, `lk.mosmetro.ru`, `findclone.ru`, `api.585zolotoy.ru`, `bi.ua`, `registration.vodafone.ua`, `liqpay`, `sohorooms.ua`, `rnr.com.ua`, …).
-3. **`assets/services.json` заменён** этим списком (46 записей, тип SMS, коды стран 7/380); оригинал — `work_dex/apktool_out/assets/services.json.orig`. Загружаются они всегда (первая позиция в `qt1.l`) независимо от настроек.
-4. **Движок разгонён**: дефолт `repeats` 1→3 (smali `AttackWorker`, патч через якорь `const/4 v14, 0x1` перед `Lb80;->b(ILjava/lang/String;)I` — строка чтения first-аргумента; теперь каждый запуск циклически бьёт трижды). `chunk_size` остался 10 (крупнее — растёт окно таймаута).
-5. **Валидатор** `work_dex/validate_services.py`: раз в день гоняет `services_final.json`, помечает мёртвых; `--prune` вычищает их из списка. Скрипт ничего не отправляет сервисам — только `GET /` на корень хоста.
-6. **ТГ-спам**: механика — сервисы `z63` (23 сайта, логинящихся через телефон в Telegram-связанных ботах);
-каждый запрос шлёт `phone` POST-ом и заставляет сайт дёргать Telegram-нотификацию жертве. Из 23 живых **18**
-(tbiz.pro, bot-t.com*, unu.im, spot.uz, botobot.ru, robochat.io, telegrambot.biz, openbomber.com, dedvpn.com —
-последние пять дали URLError на голый HEAD, в реальном браузерном потоке могут ожить; проверено 2026-12-14,
-`work_dex/probe_results.json`). Эти сервисы уже вшиты классом `z63.a` и добавляются, когда вкл.
-`telegram_auth`/`enableSubscribeChannel` — отдельной вставки не требуют.
-7. **Починка старых**: в кураторском списке (46) cookie/CSRF-зависимые шаблоны отсеяны, у остальных
-срезаны протухшие заголовки (останутся только публичные UA/Accept); «снятые заново» снимки не подставлялись —
-проверено, что отсутстствие Cookie чаще всего не мешает сайту отправить SMS.
-8. Точный редактируемый список лежит в `work_dex/services_final.json` (тот же JSON, что вшит в APK). Дальнейшее усиление — пополнять его по схеме §5.1 (только публичные заголовки, никаких CSRF) и переприцепить URL в `zc.smali`, чтобы приложение с постоянного адреса качало актуальную версию списка.
-
----
-
-## 6. Вирусня или нет
-
-**Не вирус/троян в классическом смысле:**
-
-- Нет скрытой установки/кражи SMS/контактов/паролей, нет шифровальщика, нет всплывающих окон поверх других приложений, нет `AccessibilityService`.
-- Native-библиотека не имеет сетевых вызовов и `exec`/`dlopen` — только локальный анти-Frida/анти-хук (`FDe`).
-- Нет `READ_SMS`/`READ_CONTACTS`/`LOCATION` в манифесте.
-
-**Но есть серьёзные «серые» возможности, из-за которых я бы не ставил оригинал без патчей:**
-
-1. **Самообновление / установка APK.** `DownloadWorker` качает `update.apk` с URL из WorkManager и открывает установщик (`REQUEST_INSTALL_PACKAGES`, FileProvider `cc.bomber.provider`). URL приходит с сервера (`/repositories`, `/ota_update`, deep links) — владелец сервера может подсунуть любой APK. В собранном нами патче `au1.i` заглушен → OTA не работает.
-2. **Телеметрия с номером.** `AttackWorker` отправляет в Firebase Analytics событие `attack` с `phone_number` и параметрами атаки; Firebase/Crashlytics/Sessions встроены. Номер телефона утекает в Google Analytics.
-3. **WebView с JS-мостом `bomber` и игнорированием ошибок SSL** (`onReceivedSslError → proceed`) — при браузерной атаке сайт-цель (или MITM) может вызвать методы моста и получить сгенерированные «креды»/данные; недоверенные сайты открываются в привилегированном WebView.
-4. **Анти-отладка/анти-Frida** (`k22.d`, `FDe`, проверки эмулятора) и запутанные строки R8 — типично для защиты от реверса, но не признак вируса.
-5. **Главный риск даже после патчей:** `REQUEST_INSTALL_PACKAGES` + FileProvider остаются в манифесте. Мы заглушили конкретный путь (`au1.i`), но любой другой код (в т.ч. будущие обновления/серверные сценарии) всё ещё может открыть установщик. Если нужен максимум — удалить `REQUEST_INSTALL_PACKAGES` и `DownloadWorker`/`update.apk`-логику из манифеста/кода.
-6. **Поверхность атаки названий/ссылок:** deep links `bomber.cc` (`/ota_update`, `/accept`, `/experiments`), локальный HTTP-обработчик в `MainActivity`, миграционный `ContentProvider` (`com.dm.bomber.migration`), `CallScreeningService`.
-
-**Вердикт:** это не вредоносная программа в юридическом смысле классического malware-скан-детекта, а **серое SMS/звонковое бомбер-приложение с самообновлением из сети, телеметрией и анти-анализом**. Опасность = (а) сервер может подсунуть APK через OTA, (б) номер и устройство уходят в Firebase, (в) WebView с дырявым SSL. Наш APK: без рекламы, без OTA-загрузки (патч `au1.i`), с той же телеметрией Firebase (её можно вырезать отдельно, отключив `FirebaseAnalytics`/`logEvent` в `AttackWorker` и убрав `FirebaseInitProvider`).
+1. **ÐŸÑ€Ð¾Ð²ÐµÐ´ÐµÐ½Ð° Ð¶Ð¸Ð²Ð¾ÑÑ‚ÑŒ 321 Ñ…Ð¾ÑÑ‚Ð°-Ñ†ÐµÐ»Ð¸** (`work_dex/probe_results.json`): 269 Ð¾Ñ‚Ð²ÐµÑ‡Ð°ÑŽÑ‚ (â‰ˆ230 Ñ ÐºÐ¾Ð´Ð¾Ð¼ 2xx/3xx) â€” Ñ‚Ð¾ ÐµÑÑ‚ÑŒ ÑÐ°Ð¹Ñ‚ Ð¶Ð¸Ð², Ð° ÑƒÐ¼Ð¸Ñ€Ð°ÐµÑ‚ Ð¸Ð¼ÐµÐ½Ð½Ð¾ ÑˆÐ°Ð±Ð»Ð¾Ð½ (cookie/CSRF); Ð¼Ñ‘Ñ€Ñ‚Ð²Ñ‹Ñ… ~50.
+2. **Ð˜Ð· Ð¶Ð¸Ð²Ñ‹Ñ… ÑÐ¾Ð±Ñ€Ð°Ð½ ÐºÑƒÑ€Ð°Ñ‚Ð¾Ñ€ÑÐºÐ¸Ð¹ ÑÐ¿Ð¸ÑÐ¾Ðº** Ð½Ð° 46 ÑÐµÑ€Ð²Ð¸ÑÐ¾Ð² Ð² Ñ„Ð¾Ñ€Ð¼Ð°Ñ‚Ðµ `RemoteService`: Ð¿Ñ€Ð¾ÑÑ‚Ñ‹Ðµ (Ð±ÐµÐ· Ð¿Ñ€Ð¸Ð²ÑÐ·Ð°Ð½Ð½Ñ‹Ñ… cookie/CSRF â€” `api.apteka.ru`, `api.pik.ru`, `api.t2.ru`, `auth.1tv.ru`, `api.eda1.ru`, `lk.nopaper.ru`, â€¦) â€” Ñ‚Ð¾Ñ‡Ð½Ñ‹Ð¹ ÑˆÐ°Ð±Ð»Ð¾Ð½; Ð¸Ð· Ð³Ð¸Ð³Ð°Ð½Ñ‚ÑÐºÐ¸Ñ… ÐºÐ»Ð°ÑÑÐ¾Ð² `dz2`/`pa0` Ð´Ð¾Ð±Ñ€Ð°Ð½Ñ‹ Ð¼Ð°ÑÐ¾Ñ‡Ð½Ñ‹Ðµ ÑÐ½Ð´Ð¿Ð¾Ð¸Ð½Ñ‚Ñ‹ (`4lapy.ru`, `id.skyeng.ru`, `lk.mosmetro.ru`, `findclone.ru`, `api.585zolotoy.ru`, `bi.ua`, `registration.vodafone.ua`, `liqpay`, `sohorooms.ua`, `rnr.com.ua`, â€¦).
+3. **`assets/services.json` Ð·Ð°Ð¼ÐµÐ½Ñ‘Ð½** ÑÑ‚Ð¸Ð¼ ÑÐ¿Ð¸ÑÐºÐ¾Ð¼ (46 Ð·Ð°Ð¿Ð¸ÑÐµÐ¹, Ñ‚Ð¸Ð¿ SMS, ÐºÐ¾Ð´Ñ‹ ÑÑ‚Ñ€Ð°Ð½ 7/380); Ð¾Ñ€Ð¸Ð³Ð¸Ð½Ð°Ð» â€” `work_dex/apktool_out/assets/services.json.orig`. Ð—Ð°Ð³Ñ€ÑƒÐ¶Ð°ÑŽÑ‚ÑÑ Ð¾Ð½Ð¸ Ð²ÑÐµÐ³Ð´Ð° (Ð¿ÐµÑ€Ð²Ð°Ñ Ð¿Ð¾Ð·Ð¸Ñ†Ð¸Ñ Ð² `qt1.l`) Ð½ÐµÐ·Ð°Ð²Ð¸ÑÐ¸Ð¼Ð¾ Ð¾Ñ‚ Ð½Ð°ÑÑ‚Ñ€Ð¾ÐµÐº.
+4. **Ð”Ð²Ð¸Ð¶Ð¾Ðº Ñ€Ð°Ð·Ð³Ð¾Ð½Ñ‘Ð½**: Ð´ÐµÑ„Ð¾Ð»Ñ‚ `repeats` 1â†’3 (smali `AttackWorker`, Ð¿Ð°Ñ‚Ñ‡ Ñ‡ÐµÑ€ÐµÐ· ÑÐºÐ¾Ñ€ÑŒ `const/4 v14, 0x1` Ð¿ÐµÑ€ÐµÐ´ `Lb80;->b(ILjava/lang/String;)I` â€” ÑÑ‚Ñ€Ð¾ÐºÐ° Ñ‡Ñ‚ÐµÐ½Ð¸Ñ first-Ð°Ñ€Ð³ÑƒÐ¼ÐµÐ½Ñ‚Ð°; Ñ‚ÐµÐ¿ÐµÑ€ÑŒ ÐºÐ°Ð¶Ð´Ñ‹Ð¹ Ð·Ð°Ð¿ÑƒÑÐº Ñ†Ð¸ÐºÐ»Ð¸Ñ‡ÐµÑÐºÐ¸ Ð±ÑŒÑ‘Ñ‚ Ñ‚Ñ€Ð¸Ð¶Ð´Ñ‹). `chunk_size` Ð¾ÑÑ‚Ð°Ð»ÑÑ 10 (ÐºÑ€ÑƒÐ¿Ð½ÐµÐµ â€” Ñ€Ð°ÑÑ‚Ñ‘Ñ‚ Ð¾ÐºÐ½Ð¾ Ñ‚Ð°Ð¹Ð¼Ð°ÑƒÑ‚Ð°).
+5. **Ð’Ð°Ð»Ð¸Ð´Ð°Ñ‚Ð¾Ñ€** `work_dex/validate_services.py`: Ñ€Ð°Ð· Ð² Ð´ÐµÐ½ÑŒ Ð³Ð¾Ð½ÑÐµÑ‚ `services_final.json`, Ð¿Ð¾Ð¼ÐµÑ‡Ð°ÐµÑ‚ Ð¼Ñ‘Ñ€Ñ‚Ð²Ñ‹Ñ…; `--prune` Ð²Ñ‹Ñ‡Ð¸Ñ‰Ð°ÐµÑ‚ Ð¸Ñ… Ð¸Ð· ÑÐ¿Ð¸ÑÐºÐ°. Ð¡ÐºÑ€Ð¸Ð¿Ñ‚ Ð½Ð¸Ñ‡ÐµÐ³Ð¾ Ð½Ðµ Ð¾Ñ‚Ð¿Ñ€Ð°Ð²Ð»ÑÐµÑ‚ ÑÐµÑ€Ð²Ð¸ÑÐ°Ð¼ â€” Ñ‚Ð¾Ð»ÑŒÐºÐ¾ `GET /` Ð½Ð° ÐºÐ¾Ñ€ÐµÐ½ÑŒ Ñ…Ð¾ÑÑ‚Ð°.
+6. **Ð¢Ð“-ÑÐ¿Ð°Ð¼**: Ð¼ÐµÑ…Ð°Ð½Ð¸ÐºÐ° â€” ÑÐµÑ€Ð²Ð¸ÑÑ‹ `z63` (23 ÑÐ°Ð¹Ñ‚Ð°, Ð»Ð¾Ð³Ð¸Ð½ÑÑ‰Ð¸Ñ…ÑÑ Ñ‡ÐµÑ€ÐµÐ· Ñ‚ÐµÐ»ÐµÑ„Ð¾Ð½ Ð² Telegram-ÑÐ²ÑÐ·Ð°Ð½Ð½Ñ‹Ñ… Ð±Ð¾Ñ‚Ð°Ñ…);
+ÐºÐ°Ð¶Ð´Ñ‹Ð¹ Ð·Ð°Ð¿Ñ€Ð¾Ñ ÑˆÐ»Ñ‘Ñ‚ `phone` POST-Ð¾Ð¼ Ð¸ Ð·Ð°ÑÑ‚Ð°Ð²Ð»ÑÐµÑ‚ ÑÐ°Ð¹Ñ‚ Ð´Ñ‘Ñ€Ð³Ð°Ñ‚ÑŒ Telegram-Ð½Ð¾Ñ‚Ð¸Ñ„Ð¸ÐºÐ°Ñ†Ð¸ÑŽ Ð¶ÐµÑ€Ñ‚Ð²Ðµ. Ð˜Ð· 23 Ð¶Ð¸Ð²Ñ‹Ñ… **18**
+(tbiz.pro, bot-t.com*, unu.im, spot.uz, botobot.ru, robochat.io, telegrambot.biz, openbomber.com, dedvpn.com â€”
+Ð¿Ð¾ÑÐ»ÐµÐ´Ð½Ð¸Ðµ Ð¿ÑÑ‚ÑŒ Ð´Ð°Ð»Ð¸ URLError Ð½Ð° Ð³Ð¾Ð»Ñ‹Ð¹ HEAD, Ð² Ñ€ÐµÐ°Ð»ÑŒÐ½Ð¾Ð¼ Ð±Ñ€Ð°ÑƒÐ·ÐµÑ€Ð½Ð¾Ð¼ Ð¿Ð¾Ñ‚Ð¾ÐºÐµ Ð¼Ð¾Ð³ÑƒÑ‚ Ð¾Ð¶Ð¸Ñ‚ÑŒ; Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐµÐ½Ð¾ 2026-12-14,
+`work_dex/probe_results.json`). Ð­Ñ‚Ð¸ ÑÐµÑ€Ð²Ð¸ÑÑ‹ ÑƒÐ¶Ðµ Ð²ÑˆÐ¸Ñ‚Ñ‹ ÐºÐ»Ð°ÑÑÐ¾Ð¼ `z63.a` Ð¸ Ð´Ð¾Ð±Ð°Ð²Ð»ÑÑŽÑ‚ÑÑ, ÐºÐ¾Ð³Ð´Ð° Ð²ÐºÐ».
+`telegram_auth`/`enableSubscribeChannel` â€” Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ð¾Ð¹ Ð²ÑÑ‚Ð°Ð²ÐºÐ¸ Ð½Ðµ Ñ‚Ñ€ÐµÐ±ÑƒÑŽÑ‚.
+7. **ÐŸÐ¾Ñ‡Ð¸Ð½ÐºÐ° ÑÑ‚Ð°Ñ€Ñ‹Ñ…**: Ð² ÐºÑƒÑ€Ð°Ñ‚Ð¾Ñ€ÑÐºÐ¾Ð¼ ÑÐ¿Ð¸ÑÐºÐµ (46) cookie/CSRF-Ð·Ð°Ð²Ð¸ÑÐ¸Ð¼Ñ‹Ðµ ÑˆÐ°Ð±Ð»Ð¾Ð½Ñ‹ Ð¾Ñ‚ÑÐµÑÐ½Ñ‹, Ñƒ Ð¾ÑÑ‚Ð°Ð»ÑŒÐ½Ñ‹Ñ…
+ÑÑ€ÐµÐ·Ð°Ð½Ñ‹ Ð¿Ñ€Ð¾Ñ‚ÑƒÑ…ÑˆÐ¸Ðµ Ð·Ð°Ð³Ð¾Ð»Ð¾Ð²ÐºÐ¸ (Ð¾ÑÑ‚Ð°Ð½ÑƒÑ‚ÑÑ Ñ‚Ð¾Ð»ÑŒÐºÐ¾ Ð¿ÑƒÐ±Ð»Ð¸Ñ‡Ð½Ñ‹Ðµ UA/Accept); Â«ÑÐ½ÑÑ‚Ñ‹Ðµ Ð·Ð°Ð½Ð¾Ð²Ð¾Â» ÑÐ½Ð¸Ð¼ÐºÐ¸ Ð½Ðµ Ð¿Ð¾Ð´ÑÑ‚Ð°Ð²Ð»ÑÐ»Ð¸ÑÑŒ â€”
+Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐµÐ½Ð¾, Ñ‡Ñ‚Ð¾ Ð¾Ñ‚ÑÑƒÑ‚ÑÑ‚ÑÑ‚Ð²Ð¸Ðµ Cookie Ñ‡Ð°Ñ‰Ðµ Ð²ÑÐµÐ³Ð¾ Ð½Ðµ Ð¼ÐµÑˆÐ°ÐµÑ‚ ÑÐ°Ð¹Ñ‚Ñƒ Ð¾Ñ‚Ð¿Ñ€Ð°Ð²Ð¸Ñ‚ÑŒ SMS.
+8. Ð¢Ð¾Ñ‡Ð½Ñ‹Ð¹ Ñ€ÐµÐ´Ð°ÐºÑ‚Ð¸Ñ€ÑƒÐµÐ¼Ñ‹Ð¹ ÑÐ¿Ð¸ÑÐ¾Ðº Ð»ÐµÐ¶Ð¸Ñ‚ Ð² `work_dex/services_final.json` (Ñ‚Ð¾Ñ‚ Ð¶Ðµ JSON, Ñ‡Ñ‚Ð¾ Ð²ÑˆÐ¸Ñ‚ Ð² APK). Ð”Ð°Ð»ÑŒÐ½ÐµÐ¹ÑˆÐµÐµ ÑƒÑÐ¸Ð»ÐµÐ½Ð¸Ðµ â€” Ð¿Ð¾Ð¿Ð¾Ð»Ð½ÑÑ‚ÑŒ ÐµÐ³Ð¾ Ð¿Ð¾ ÑÑ…ÐµÐ¼Ðµ Â§5.1 (Ñ‚Ð¾Ð»ÑŒÐºÐ¾ Ð¿ÑƒÐ±Ð»Ð¸Ñ‡Ð½Ñ‹Ðµ Ð·Ð°Ð³Ð¾Ð»Ð¾Ð²ÐºÐ¸, Ð½Ð¸ÐºÐ°ÐºÐ¸Ñ… CSRF) Ð¸ Ð¿ÐµÑ€ÐµÐ¿Ñ€Ð¸Ñ†ÐµÐ¿Ð¸Ñ‚ÑŒ URL Ð² `zc.smali`, Ñ‡Ñ‚Ð¾Ð±Ñ‹ Ð¿Ñ€Ð¸Ð»Ð¾Ð¶ÐµÐ½Ð¸Ðµ Ñ Ð¿Ð¾ÑÑ‚Ð¾ÑÐ½Ð½Ð¾Ð³Ð¾ Ð°Ð´Ñ€ÐµÑÐ° ÐºÐ°Ñ‡Ð°Ð»Ð¾ Ð°ÐºÑ‚ÑƒÐ°Ð»ÑŒÐ½ÑƒÑŽ Ð²ÐµÑ€ÑÐ¸ÑŽ ÑÐ¿Ð¸ÑÐºÐ°.
 
 ---
 
-## 7. Проверено / не проверено
+## 6. Ð’Ð¸Ñ€ÑƒÑÐ½Ñ Ð¸Ð»Ð¸ Ð½ÐµÑ‚
 
-Проверено:
-- 159.apk и `ex/` не изменялись; анализ статический, без запуска APK.
-- Все 11 932 строки расшифрованы; 330 хостов извлечены (`HOSTS.md`).
-- Исходники jadx + apktool декодированы; graphify-граф построен.
-- apktool rebuild + zipalign + apksigner verify = OK (APK 5 843 458 Б).
-- Патчи присутствуют в smali; dex в собранном APK отличается от оригинального (7 761 828 Б vs 6 408 216 Б — apktool не оптимизирует код, это нормально).
+**ÐÐµ Ð²Ð¸Ñ€ÑƒÑ/Ñ‚Ñ€Ð¾ÑÐ½ Ð² ÐºÐ»Ð°ÑÑÐ¸Ñ‡ÐµÑÐºÐ¾Ð¼ ÑÐ¼Ñ‹ÑÐ»Ðµ:**
 
-Не проверено:
-- Запуск пропатченного APK на устройстве/эмуляторе: `adb devices` вернул пустой список (`List of devices attached` без строк) — реклама/OTA/Firebase-блокировка не подтверждены рантаймом. Для проверки: подключить устройство, `adb install -r work_dex/bomber_1.44_noads_signed.apk`, `adb logcat -s Attack`, визуально убедиться в отсутствии `m4`/`n4`, в logcat не должно быть `FirebaseAnalytics`/`FA` событий `attack`.
-- Живость конкретных сайтов-целей (запросы к ним не выполнялись намеренно).
-- Полный список сервисов `z63`/Telegram-ссылок, точное число записей в `vq` (46 вызовов `uy3.x`), рантайм-поведение серверного `Static` (приходит с `openbomber.com`, ответы не запрашивались).
+- ÐÐµÑ‚ ÑÐºÑ€Ñ‹Ñ‚Ð¾Ð¹ ÑƒÑÑ‚Ð°Ð½Ð¾Ð²ÐºÐ¸/ÐºÑ€Ð°Ð¶Ð¸ SMS/ÐºÐ¾Ð½Ñ‚Ð°ÐºÑ‚Ð¾Ð²/Ð¿Ð°Ñ€Ð¾Ð»ÐµÐ¹, Ð½ÐµÑ‚ ÑˆÐ¸Ñ„Ñ€Ð¾Ð²Ð°Ð»ÑŒÑ‰Ð¸ÐºÐ°, Ð½ÐµÑ‚ Ð²ÑÐ¿Ð»Ñ‹Ð²Ð°ÑŽÑ‰Ð¸Ñ… Ð¾ÐºÐ¾Ð½ Ð¿Ð¾Ð²ÐµÑ€Ñ… Ð´Ñ€ÑƒÐ³Ð¸Ñ… Ð¿Ñ€Ð¸Ð»Ð¾Ð¶ÐµÐ½Ð¸Ð¹, Ð½ÐµÑ‚ `AccessibilityService`.
+- Native-Ð±Ð¸Ð±Ð»Ð¸Ð¾Ñ‚ÐµÐºÐ° Ð½Ðµ Ð¸Ð¼ÐµÐµÑ‚ ÑÐµÑ‚ÐµÐ²Ñ‹Ñ… Ð²Ñ‹Ð·Ð¾Ð²Ð¾Ð² Ð¸ `exec`/`dlopen` â€” Ñ‚Ð¾Ð»ÑŒÐºÐ¾ Ð»Ð¾ÐºÐ°Ð»ÑŒÐ½Ñ‹Ð¹ Ð°Ð½Ñ‚Ð¸-Frida/Ð°Ð½Ñ‚Ð¸-Ñ…ÑƒÐº (`FDe`).
+- ÐÐµÑ‚ `READ_SMS`/`READ_CONTACTS`/`LOCATION` Ð² Ð¼Ð°Ð½Ð¸Ñ„ÐµÑÑ‚Ðµ.
+
+**ÐÐ¾ ÐµÑÑ‚ÑŒ ÑÐµÑ€ÑŒÑ‘Ð·Ð½Ñ‹Ðµ Â«ÑÐµÑ€Ñ‹ÐµÂ» Ð²Ð¾Ð·Ð¼Ð¾Ð¶Ð½Ð¾ÑÑ‚Ð¸, Ð¸Ð·-Ð·Ð° ÐºÐ¾Ñ‚Ð¾Ñ€Ñ‹Ñ… Ñ Ð±Ñ‹ Ð½Ðµ ÑÑ‚Ð°Ð²Ð¸Ð» Ð¾Ñ€Ð¸Ð³Ð¸Ð½Ð°Ð» Ð±ÐµÐ· Ð¿Ð°Ñ‚Ñ‡ÐµÐ¹:**
+
+1. **Ð¡Ð°Ð¼Ð¾Ð¾Ð±Ð½Ð¾Ð²Ð»ÐµÐ½Ð¸Ðµ / ÑƒÑÑ‚Ð°Ð½Ð¾Ð²ÐºÐ° APK.** `DownloadWorker` ÐºÐ°Ñ‡Ð°ÐµÑ‚ `update.apk` Ñ URL Ð¸Ð· WorkManager Ð¸ Ð¾Ñ‚ÐºÑ€Ñ‹Ð²Ð°ÐµÑ‚ ÑƒÑÑ‚Ð°Ð½Ð¾Ð²Ñ‰Ð¸Ðº (`REQUEST_INSTALL_PACKAGES`, FileProvider `cc.bomber.provider`). URL Ð¿Ñ€Ð¸Ñ…Ð¾Ð´Ð¸Ñ‚ Ñ ÑÐµÑ€Ð²ÐµÑ€Ð° (`/repositories`, `/ota_update`, deep links) â€” Ð²Ð»Ð°Ð´ÐµÐ»ÐµÑ† ÑÐµÑ€Ð²ÐµÑ€Ð° Ð¼Ð¾Ð¶ÐµÑ‚ Ð¿Ð¾Ð´ÑÑƒÐ½ÑƒÑ‚ÑŒ Ð»ÑŽÐ±Ð¾Ð¹ APK. Ð’ ÑÐ¾Ð±Ñ€Ð°Ð½Ð½Ð¾Ð¼ Ð½Ð°Ð¼Ð¸ Ð¿Ð°Ñ‚Ñ‡Ðµ `au1.i` Ð·Ð°Ð³Ð»ÑƒÑˆÐµÐ½ â†’ OTA Ð½Ðµ Ñ€Ð°Ð±Ð¾Ñ‚Ð°ÐµÑ‚.
+2. **Ð¢ÐµÐ»ÐµÐ¼ÐµÑ‚Ñ€Ð¸Ñ Ñ Ð½Ð¾Ð¼ÐµÑ€Ð¾Ð¼.** `AttackWorker` Ð¾Ñ‚Ð¿Ñ€Ð°Ð²Ð»ÑÐµÑ‚ Ð² Firebase Analytics ÑÐ¾Ð±Ñ‹Ñ‚Ð¸Ðµ `attack` Ñ `phone_number` Ð¸ Ð¿Ð°Ñ€Ð°Ð¼ÐµÑ‚Ñ€Ð°Ð¼Ð¸ Ð°Ñ‚Ð°ÐºÐ¸; Firebase/Crashlytics/Sessions Ð²ÑÑ‚Ñ€Ð¾ÐµÐ½Ñ‹. ÐÐ¾Ð¼ÐµÑ€ Ñ‚ÐµÐ»ÐµÑ„Ð¾Ð½Ð° ÑƒÑ‚ÐµÐºÐ°ÐµÑ‚ Ð² Google Analytics.
+3. **WebView Ñ JS-Ð¼Ð¾ÑÑ‚Ð¾Ð¼ `bomber` Ð¸ Ð¸Ð³Ð½Ð¾Ñ€Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¸ÐµÐ¼ Ð¾ÑˆÐ¸Ð±Ð¾Ðº SSL** (`onReceivedSslError â†’ proceed`) â€” Ð¿Ñ€Ð¸ Ð±Ñ€Ð°ÑƒÐ·ÐµÑ€Ð½Ð¾Ð¹ Ð°Ñ‚Ð°ÐºÐµ ÑÐ°Ð¹Ñ‚-Ñ†ÐµÐ»ÑŒ (Ð¸Ð»Ð¸ MITM) Ð¼Ð¾Ð¶ÐµÑ‚ Ð²Ñ‹Ð·Ð²Ð°Ñ‚ÑŒ Ð¼ÐµÑ‚Ð¾Ð´Ñ‹ Ð¼Ð¾ÑÑ‚Ð° Ð¸ Ð¿Ð¾Ð»ÑƒÑ‡Ð¸Ñ‚ÑŒ ÑÐ³ÐµÐ½ÐµÑ€Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð½Ñ‹Ðµ Â«ÐºÑ€ÐµÐ´Ñ‹Â»/Ð´Ð°Ð½Ð½Ñ‹Ðµ; Ð½ÐµÐ´Ð¾Ð²ÐµÑ€ÐµÐ½Ð½Ñ‹Ðµ ÑÐ°Ð¹Ñ‚Ñ‹ Ð¾Ñ‚ÐºÑ€Ñ‹Ð²Ð°ÑŽÑ‚ÑÑ Ð² Ð¿Ñ€Ð¸Ð²Ð¸Ð»ÐµÐ³Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð½Ð¾Ð¼ WebView.
+4. **ÐÐ½Ñ‚Ð¸-Ð¾Ñ‚Ð»Ð°Ð´ÐºÐ°/Ð°Ð½Ñ‚Ð¸-Frida** (`k22.d`, `FDe`, Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ¸ ÑÐ¼ÑƒÐ»ÑÑ‚Ð¾Ñ€Ð°) Ð¸ Ð·Ð°Ð¿ÑƒÑ‚Ð°Ð½Ð½Ñ‹Ðµ ÑÑ‚Ñ€Ð¾ÐºÐ¸ R8 â€” Ñ‚Ð¸Ð¿Ð¸Ñ‡Ð½Ð¾ Ð´Ð»Ñ Ð·Ð°Ñ‰Ð¸Ñ‚Ñ‹ Ð¾Ñ‚ Ñ€ÐµÐ²ÐµÑ€ÑÐ°, Ð½Ð¾ Ð½Ðµ Ð¿Ñ€Ð¸Ð·Ð½Ð°Ðº Ð²Ð¸Ñ€ÑƒÑÐ°.
+5. **Ð“Ð»Ð°Ð²Ð½Ñ‹Ð¹ Ñ€Ð¸ÑÐº Ð´Ð°Ð¶Ðµ Ð¿Ð¾ÑÐ»Ðµ Ð¿Ð°Ñ‚Ñ‡ÐµÐ¹:** `REQUEST_INSTALL_PACKAGES` + FileProvider Ð¾ÑÑ‚Ð°ÑŽÑ‚ÑÑ Ð² Ð¼Ð°Ð½Ð¸Ñ„ÐµÑÑ‚Ðµ. ÐœÑ‹ Ð·Ð°Ð³Ð»ÑƒÑˆÐ¸Ð»Ð¸ ÐºÐ¾Ð½ÐºÑ€ÐµÑ‚Ð½Ñ‹Ð¹ Ð¿ÑƒÑ‚ÑŒ (`au1.i`), Ð½Ð¾ Ð»ÑŽÐ±Ð¾Ð¹ Ð´Ñ€ÑƒÐ³Ð¾Ð¹ ÐºÐ¾Ð´ (Ð² Ñ‚.Ñ‡. Ð±ÑƒÐ´ÑƒÑ‰Ð¸Ðµ Ð¾Ð±Ð½Ð¾Ð²Ð»ÐµÐ½Ð¸Ñ/ÑÐµÑ€Ð²ÐµÑ€Ð½Ñ‹Ðµ ÑÑ†ÐµÐ½Ð°Ñ€Ð¸Ð¸) Ð²ÑÑ‘ ÐµÑ‰Ñ‘ Ð¼Ð¾Ð¶ÐµÑ‚ Ð¾Ñ‚ÐºÑ€Ñ‹Ñ‚ÑŒ ÑƒÑÑ‚Ð°Ð½Ð¾Ð²Ñ‰Ð¸Ðº. Ð•ÑÐ»Ð¸ Ð½ÑƒÐ¶ÐµÐ½ Ð¼Ð°ÐºÑÐ¸Ð¼ÑƒÐ¼ â€” ÑƒÐ´Ð°Ð»Ð¸Ñ‚ÑŒ `REQUEST_INSTALL_PACKAGES` Ð¸ `DownloadWorker`/`update.apk`-Ð»Ð¾Ð³Ð¸ÐºÑƒ Ð¸Ð· Ð¼Ð°Ð½Ð¸Ñ„ÐµÑÑ‚Ð°/ÐºÐ¾Ð´Ð°.
+6. **ÐŸÐ¾Ð²ÐµÑ€Ñ…Ð½Ð¾ÑÑ‚ÑŒ Ð°Ñ‚Ð°ÐºÐ¸ Ð½Ð°Ð·Ð²Ð°Ð½Ð¸Ð¹/ÑÑÑ‹Ð»Ð¾Ðº:** deep links `bomber.cc` (`/ota_update`, `/accept`, `/experiments`), Ð»Ð¾ÐºÐ°Ð»ÑŒÐ½Ñ‹Ð¹ HTTP-Ð¾Ð±Ñ€Ð°Ð±Ð¾Ñ‚Ñ‡Ð¸Ðº Ð² `MainActivity`, Ð¼Ð¸Ð³Ñ€Ð°Ñ†Ð¸Ð¾Ð½Ð½Ñ‹Ð¹ `ContentProvider` (`com.dm.bomber.migration`), `CallScreeningService`.
+
+**Ð’ÐµÑ€Ð´Ð¸ÐºÑ‚:** ÑÑ‚Ð¾ Ð½Ðµ Ð²Ñ€ÐµÐ´Ð¾Ð½Ð¾ÑÐ½Ð°Ñ Ð¿Ñ€Ð¾Ð³Ñ€Ð°Ð¼Ð¼Ð° Ð² ÑŽÑ€Ð¸Ð´Ð¸Ñ‡ÐµÑÐºÐ¾Ð¼ ÑÐ¼Ñ‹ÑÐ»Ðµ ÐºÐ»Ð°ÑÑÐ¸Ñ‡ÐµÑÐºÐ¾Ð³Ð¾ malware-ÑÐºÐ°Ð½-Ð´ÐµÑ‚ÐµÐºÑ‚Ð°, Ð° **ÑÐµÑ€Ð¾Ðµ SMS/Ð·Ð²Ð¾Ð½ÐºÐ¾Ð²Ð¾Ðµ Ð±Ð¾Ð¼Ð±ÐµÑ€-Ð¿Ñ€Ð¸Ð»Ð¾Ð¶ÐµÐ½Ð¸Ðµ Ñ ÑÐ°Ð¼Ð¾Ð¾Ð±Ð½Ð¾Ð²Ð»ÐµÐ½Ð¸ÐµÐ¼ Ð¸Ð· ÑÐµÑ‚Ð¸, Ñ‚ÐµÐ»ÐµÐ¼ÐµÑ‚Ñ€Ð¸ÐµÐ¹ Ð¸ Ð°Ð½Ñ‚Ð¸-Ð°Ð½Ð°Ð»Ð¸Ð·Ð¾Ð¼**. ÐžÐ¿Ð°ÑÐ½Ð¾ÑÑ‚ÑŒ = (Ð°) ÑÐµÑ€Ð²ÐµÑ€ Ð¼Ð¾Ð¶ÐµÑ‚ Ð¿Ð¾Ð´ÑÑƒÐ½ÑƒÑ‚ÑŒ APK Ñ‡ÐµÑ€ÐµÐ· OTA, (Ð±) Ð½Ð¾Ð¼ÐµÑ€ Ð¸ ÑƒÑÑ‚Ñ€Ð¾Ð¹ÑÑ‚Ð²Ð¾ ÑƒÑ…Ð¾Ð´ÑÑ‚ Ð² Firebase, (Ð²) WebView Ñ Ð´Ñ‹Ñ€ÑÐ²Ñ‹Ð¼ SSL. ÐÐ°Ñˆ APK: Ð±ÐµÐ· Ñ€ÐµÐºÐ»Ð°Ð¼Ñ‹, Ð±ÐµÐ· OTA-Ð·Ð°Ð³Ñ€ÑƒÐ·ÐºÐ¸ (Ð¿Ð°Ñ‚Ñ‡ `au1.i`), Ñ Ñ‚Ð¾Ð¹ Ð¶Ðµ Ñ‚ÐµÐ»ÐµÐ¼ÐµÑ‚Ñ€Ð¸ÐµÐ¹ Firebase (ÐµÑ‘ Ð¼Ð¾Ð¶Ð½Ð¾ Ð²Ñ‹Ñ€ÐµÐ·Ð°Ñ‚ÑŒ Ð¾Ñ‚Ð´ÐµÐ»ÑŒÐ½Ð¾, Ð¾Ñ‚ÐºÐ»ÑŽÑ‡Ð¸Ð² `FirebaseAnalytics`/`logEvent` Ð² `AttackWorker` Ð¸ ÑƒÐ±Ñ€Ð°Ð² `FirebaseInitProvider`).
 
 ---
 
-## 8. Быстрый старт
+## 7. ÐŸÑ€Ð¾Ð²ÐµÑ€ÐµÐ½Ð¾ / Ð½Ðµ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐµÐ½Ð¾
+
+ÐŸÑ€Ð¾Ð²ÐµÑ€ÐµÐ½Ð¾:
+- 159.apk Ð¸ `ex/` Ð½Ðµ Ð¸Ð·Ð¼ÐµÐ½ÑÐ»Ð¸ÑÑŒ; Ð°Ð½Ð°Ð»Ð¸Ð· ÑÑ‚Ð°Ñ‚Ð¸Ñ‡ÐµÑÐºÐ¸Ð¹, Ð±ÐµÐ· Ð·Ð°Ð¿ÑƒÑÐºÐ° APK.
+- Ð’ÑÐµ 11 932 ÑÑ‚Ñ€Ð¾ÐºÐ¸ Ñ€Ð°ÑÑˆÐ¸Ñ„Ñ€Ð¾Ð²Ð°Ð½Ñ‹; 330 Ñ…Ð¾ÑÑ‚Ð¾Ð² Ð¸Ð·Ð²Ð»ÐµÑ‡ÐµÐ½Ñ‹ (`HOSTS.md`).
+- Ð˜ÑÑ…Ð¾Ð´Ð½Ð¸ÐºÐ¸ jadx + apktool Ð´ÐµÐºÐ¾Ð´Ð¸Ñ€Ð¾Ð²Ð°Ð½Ñ‹; graphify-Ð³Ñ€Ð°Ñ„ Ð¿Ð¾ÑÑ‚Ñ€Ð¾ÐµÐ½.
+- apktool rebuild + zipalign + apksigner verify = OK (APK 5 843 458 Ð‘).
+- ÐŸÐ°Ñ‚Ñ‡Ð¸ Ð¿Ñ€Ð¸ÑÑƒÑ‚ÑÑ‚Ð²ÑƒÑŽÑ‚ Ð² smali; dex Ð² ÑÐ¾Ð±Ñ€Ð°Ð½Ð½Ð¾Ð¼ APK Ð¾Ñ‚Ð»Ð¸Ñ‡Ð°ÐµÑ‚ÑÑ Ð¾Ñ‚ Ð¾Ñ€Ð¸Ð³Ð¸Ð½Ð°Ð»ÑŒÐ½Ð¾Ð³Ð¾ (7 761 828 Ð‘ vs 6 408 216 Ð‘ â€” apktool Ð½Ðµ Ð¾Ð¿Ñ‚Ð¸Ð¼Ð¸Ð·Ð¸Ñ€ÑƒÐµÑ‚ ÐºÐ¾Ð´, ÑÑ‚Ð¾ Ð½Ð¾Ñ€Ð¼Ð°Ð»ÑŒÐ½Ð¾).
+
+ÐÐµ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐµÐ½Ð¾:
+- Ð—Ð°Ð¿ÑƒÑÐº Ð¿Ñ€Ð¾Ð¿Ð°Ñ‚Ñ‡ÐµÐ½Ð½Ð¾Ð³Ð¾ APK Ð½Ð° ÑƒÑÑ‚Ñ€Ð¾Ð¹ÑÑ‚Ð²Ðµ/ÑÐ¼ÑƒÐ»ÑÑ‚Ð¾Ñ€Ðµ: `adb devices` Ð²ÐµÑ€Ð½ÑƒÐ» Ð¿ÑƒÑÑ‚Ð¾Ð¹ ÑÐ¿Ð¸ÑÐ¾Ðº (`List of devices attached` Ð±ÐµÐ· ÑÑ‚Ñ€Ð¾Ðº) â€” Ñ€ÐµÐºÐ»Ð°Ð¼Ð°/OTA/Firebase-Ð±Ð»Ð¾ÐºÐ¸Ñ€Ð¾Ð²ÐºÐ° Ð½Ðµ Ð¿Ð¾Ð´Ñ‚Ð²ÐµÑ€Ð¶Ð´ÐµÐ½Ñ‹ Ñ€Ð°Ð½Ñ‚Ð°Ð¹Ð¼Ð¾Ð¼. Ð”Ð»Ñ Ð¿Ñ€Ð¾Ð²ÐµÑ€ÐºÐ¸: Ð¿Ð¾Ð´ÐºÐ»ÑŽÑ‡Ð¸Ñ‚ÑŒ ÑƒÑÑ‚Ñ€Ð¾Ð¹ÑÑ‚Ð²Ð¾, `adb install -r work_dex/bomber_1.44_noads_signed.apk`, `adb logcat -s Attack`, Ð²Ð¸Ð·ÑƒÐ°Ð»ÑŒÐ½Ð¾ ÑƒÐ±ÐµÐ´Ð¸Ñ‚ÑŒÑÑ Ð² Ð¾Ñ‚ÑÑƒÑ‚ÑÑ‚Ð²Ð¸Ð¸ `m4`/`n4`, Ð² logcat Ð½Ðµ Ð´Ð¾Ð»Ð¶Ð½Ð¾ Ð±Ñ‹Ñ‚ÑŒ `FirebaseAnalytics`/`FA` ÑÐ¾Ð±Ñ‹Ñ‚Ð¸Ð¹ `attack`.
+- Ð–Ð¸Ð²Ð¾ÑÑ‚ÑŒ ÐºÐ¾Ð½ÐºÑ€ÐµÑ‚Ð½Ñ‹Ñ… ÑÐ°Ð¹Ñ‚Ð¾Ð²-Ñ†ÐµÐ»ÐµÐ¹ (Ð·Ð°Ð¿Ñ€Ð¾ÑÑ‹ Ðº Ð½Ð¸Ð¼ Ð½Ðµ Ð²Ñ‹Ð¿Ð¾Ð»Ð½ÑÐ»Ð¸ÑÑŒ Ð½Ð°Ð¼ÐµÑ€ÐµÐ½Ð½Ð¾).
+- ÐŸÐ¾Ð»Ð½Ñ‹Ð¹ ÑÐ¿Ð¸ÑÐ¾Ðº ÑÐµÑ€Ð²Ð¸ÑÐ¾Ð² `z63`/Telegram-ÑÑÑ‹Ð»Ð¾Ðº, Ñ‚Ð¾Ñ‡Ð½Ð¾Ðµ Ñ‡Ð¸ÑÐ»Ð¾ Ð·Ð°Ð¿Ð¸ÑÐµÐ¹ Ð² `vq` (46 Ð²Ñ‹Ð·Ð¾Ð²Ð¾Ð² `uy3.x`), Ñ€Ð°Ð½Ñ‚Ð°Ð¹Ð¼-Ð¿Ð¾Ð²ÐµÐ´ÐµÐ½Ð¸Ðµ ÑÐµÑ€Ð²ÐµÑ€Ð½Ð¾Ð³Ð¾ `Static` (Ð¿Ñ€Ð¸Ñ…Ð¾Ð´Ð¸Ñ‚ Ñ `openbomber.com`, Ð¾Ñ‚Ð²ÐµÑ‚Ñ‹ Ð½Ðµ Ð·Ð°Ð¿Ñ€Ð°ÑˆÐ¸Ð²Ð°Ð»Ð¸ÑÑŒ).
+
+---
+
+## 8. Ð‘Ñ‹ÑÑ‚Ñ€Ñ‹Ð¹ ÑÑ‚Ð°Ñ€Ñ‚
 
 ```powershell
-# пересборка пропатченного APK (smali уже пропатчен)
+# Ð¿ÐµÑ€ÐµÑÐ±Ð¾Ñ€ÐºÐ° Ð¿Ñ€Ð¾Ð¿Ð°Ñ‚Ñ‡ÐµÐ½Ð½Ð¾Ð³Ð¾ APK (smali ÑƒÐ¶Ðµ Ð¿Ñ€Ð¾Ð¿Ð°Ñ‚Ñ‡ÐµÐ½)
 powershell -ExecutionPolicy Bypass -File "C:\Users\pinaplast\Desktop\bomber rzbor\build.ps1"
 
-# установка (новая подпись — старую версию придётся удалить)
+# ÑƒÑÑ‚Ð°Ð½Ð¾Ð²ÐºÐ° (Ð½Ð¾Ð²Ð°Ñ Ð¿Ð¾Ð´Ð¿Ð¸ÑÑŒ â€” ÑÑ‚Ð°Ñ€ÑƒÑŽ Ð²ÐµÑ€ÑÐ¸ÑŽ Ð¿Ñ€Ð¸Ð´Ñ‘Ñ‚ÑÑ ÑƒÐ´Ð°Ð»Ð¸Ñ‚ÑŒ)
 adb install -r "C:\Users\pinaplast\Desktop\bomber rzbor\work_dex\bomber_1.44_noads_signed.apk"
 ```
 
-Ключевые файлы:
-- `work_dex/bomber_1.44_noads_signed.apk` — пропатченный подписанный APK;
-- `work_dex/apktool_out/smali/` — пропатченный smali (оригиналы `*.smali.orig`);
-- `work_dex/jadx/sources/` — читаемые Java-исходники;
-- `bomber_src_plain/` — исходники с расшифрованными строками;
-- `bomber_src/graphify-out/` — граф (`graph.json`, `GRAPH_REPORT.md`);
-- `work_dex/HOSTS.md` — все 330 хостов;
-- `work_dex/strings_decrypted.tsv` — все расшифрованные строки;
-- `work_dex/native_fde.md` — разбор `libnative-lib.so`;
-- `build.ps1` — сборка/подпись.
+ÐšÐ»ÑŽÑ‡ÐµÐ²Ñ‹Ðµ Ñ„Ð°Ð¹Ð»Ñ‹:
+- `work_dex/bomber_1.44_noads_signed.apk` â€” Ð¿Ñ€Ð¾Ð¿Ð°Ñ‚Ñ‡ÐµÐ½Ð½Ñ‹Ð¹ Ð¿Ð¾Ð´Ð¿Ð¸ÑÐ°Ð½Ð½Ñ‹Ð¹ APK;
+- `work_dex/apktool_out/smali/` â€” Ð¿Ñ€Ð¾Ð¿Ð°Ñ‚Ñ‡ÐµÐ½Ð½Ñ‹Ð¹ smali (Ð¾Ñ€Ð¸Ð³Ð¸Ð½Ð°Ð»Ñ‹ `*.smali.orig`);
+- `work_dex/jadx/sources/` â€” Ñ‡Ð¸Ñ‚Ð°ÐµÐ¼Ñ‹Ðµ Java-Ð¸ÑÑ…Ð¾Ð´Ð½Ð¸ÐºÐ¸;
+- `bomber_src_plain/` â€” Ð¸ÑÑ…Ð¾Ð´Ð½Ð¸ÐºÐ¸ Ñ Ñ€Ð°ÑÑˆÐ¸Ñ„Ñ€Ð¾Ð²Ð°Ð½Ð½Ñ‹Ð¼Ð¸ ÑÑ‚Ñ€Ð¾ÐºÐ°Ð¼Ð¸;
+- `bomber_src/graphify-out/` â€” Ð³Ñ€Ð°Ñ„ (`graph.json`, `GRAPH_REPORT.md`);
+- `work_dex/HOSTS.md` â€” Ð²ÑÐµ 330 Ñ…Ð¾ÑÑ‚Ð¾Ð²;
+- `work_dex/strings_decrypted.tsv` â€” Ð²ÑÐµ Ñ€Ð°ÑÑˆÐ¸Ñ„Ñ€Ð¾Ð²Ð°Ð½Ð½Ñ‹Ðµ ÑÑ‚Ñ€Ð¾ÐºÐ¸;
+- `work_dex/native_fde.md` â€” Ñ€Ð°Ð·Ð±Ð¾Ñ€ `libnative-lib.so`;
+- `build.ps1` â€” ÑÐ±Ð¾Ñ€ÐºÐ°/Ð¿Ð¾Ð´Ð¿Ð¸ÑÑŒ.

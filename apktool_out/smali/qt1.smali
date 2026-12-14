@@ -2176,6 +2176,8 @@
     move-result-object v2
 
     .line 319
+    const/4 v3, 0x1
+
     invoke-direct {v1, v0, v2, v3}, Lux2;-><init>(Landroid/content/SharedPreferences;Ljava/lang/String;Z)V
 
     .line 320

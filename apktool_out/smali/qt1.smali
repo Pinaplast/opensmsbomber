@@ -1612,10 +1612,6 @@
 
     .line 916
     .line 917
-    const/4 v0, 0x1
-
-    sput-boolean v0, Lqt1;->C:Z
-
     return-void
 .end method
 

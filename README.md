@@ -73,6 +73,7 @@ powershell -ExecutionPolicy Bypass -File .\pipeline.ps1
 | `docs/REVERSE_ENGINEERING.md` | Подробный разбор: логика бомбера, реклама, сервисы, нативные проверки. |
 | `docs/HOSTS.md` | Найденные хосты и сервисы. |
 | `docs/NATIVE_FDE.md` | Разбор нативного анти-инструментального детектора `libnative-lib.so`. |
+| `docs/ATTACK_PATH_AUDIT.md` | Аудит пути запуска атаки: от кнопки до запросов, условия и блокеры. |
 | `services_final.json` | Канонический список из 56 сервисов. |
 | `validate_services.py`, `probe_results.json` | Валидатор живости и результат проверки эндпоинтов. |
 | `gen_services.py`, `gen_curl_batch2.py` | Генераторы/майнеры сервисов из строк DEX. |

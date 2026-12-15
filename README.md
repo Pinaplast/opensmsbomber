@@ -1,7 +1,7 @@
 # OpenSMSBomber
 
 [![Release](https://img.shields.io/github/v/release/Pinaplast/opensmsbomber?label=release)](https://github.com/Pinaplast/opensmsbomber/releases)
-[![License](https://img.shields.io/github/license/Pinaplast/opensmsbomber)](LICENSE)
+[![License](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](LICENSE)
 [![Services](https://img.shields.io/badge/services-56%20live-brightgreen)](https://github.com/Pinaplast/bomber-services)
 [![Android](https://img.shields.io/badge/android-7.0%2B-blue)](https://github.com/Pinaplast/opensmsbomber/releases)
 
@@ -104,4 +104,4 @@ powershell -ExecutionPolicy Bypass -File .\pipeline.ps1
 
 ## Лицензия
 
-[MIT](LICENSE)
+[CC BY-NC 4.0](LICENSE) — только некоммерческое использование (NonCommercial).

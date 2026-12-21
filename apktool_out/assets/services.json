@@ -1,0 +1,768 @@
+[
+  {
+    "id": "api-apteka-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "GET",
+    "url": "https://api.apteka.ru/User/StartSession",
+    "headers": {},
+    "params": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "api-eda1-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "GET",
+    "url": "https://api.eda1.ru/api/user/register",
+    "headers": {},
+    "params": {
+      "phone": "{phone:+7 *** *** ** **}"
+    }
+  },
+  {
+    "id": "api-pik-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "GET",
+    "url": "https://api.pik.ru/v1/phone/check",
+    "headers": {},
+    "params": {
+      "phone": "{phone:+7 *** ***-**-**}"
+    }
+  },
+  {
+    "id": "api-rollstar-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "GET",
+    "url": "https://api.rollstar.ru",
+    "headers": {
+      "Accept": "application/json",
+      "X-Requested-With": "XMLHttpRequest"
+    },
+    "params": {
+      "phone": "{phone:+7(***) ***-****}"
+    }
+  },
+  {
+    "id": "api-t2-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "GET",
+    "url": "https://api.t2.ru/api/validation/number/",
+    "headers": {},
+    "params": {
+      "phone": "{phone:+7(***) ***-**-**}"
+    }
+  },
+  {
+    "id": "auth-1tv-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "GET",
+    "url": "https://auth.1tv.ru/api/v2/authorizations/by_jwt/smarttv",
+    "headers": {},
+    "params": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "beeline-tv",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "GET",
+    "url": "https://beeline.tv",
+    "headers": {
+      "Origin": "https://beeline.tv",
+      "Referer": "https://beeline.tv/",
+      "Cache-Control": "no-cache"
+    },
+    "params": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "lk-nopaper-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "GET",
+    "url": "https://lk.nopaper.ru/account/register",
+    "headers": {},
+    "params": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "mcrm-mead-club",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "GET",
+    "url": "https://mcrm.mead.club/graphql",
+    "headers": {},
+    "params": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "mobile-vkusvill-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "GET",
+    "url": "https://mobile.vkusvill.ru/api/user/preGenerateVirtualCard/",
+    "headers": {},
+    "params": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "my-shop-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "GET",
+    "url": "https://my-shop.ru/cgi-bin/my_util2.pl",
+    "headers": {},
+    "params": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "online-apteka-com-ua",
+    "type": "SMS",
+    "phone_codes": [
+      38
+    ],
+    "method": "POST",
+    "url": "https://online-apteka.com.ua/assets/components/ajaxfrontend/action.php",
+    "headers": {
+      "x-requested-with": "XMLHttpRequest"
+    },
+    "data": {
+      "phone": "{phone:+38 (0**) ***-**-**}"
+    }
+  },
+  {
+    "id": "pnz-yakitoriya-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "GET",
+    "url": "https://pnz.yakitoriya.ru/users/request_sms_code/",
+    "headers": {},
+    "params": {
+      "phone": "{phone:+7(***)***-**-**}"
+    }
+  },
+  {
+    "id": "rossko-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "GET",
+    "url": "https://rossko.ru/analytics/post/",
+    "headers": {
+      "User-Agent": "okhttp/3.12.12"
+    },
+    "params": {
+      "phone": "{phone:+7(***)***-**-**}"
+    }
+  },
+  {
+    "id": "tanukifamily-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "GET",
+    "url": "https://tanukifamily.ru",
+    "headers": {},
+    "params": {
+      "phone": "{phone:+7 *** ***-**-**}"
+    }
+  },
+  {
+    "id": "www-parfum-lider-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "GET",
+    "url": "https://www.parfum-lider.ru/",
+    "headers": {
+      "Accept": "text/html,application/xhtml+xml"
+    },
+    "params": {
+      "phone": "{phone:+7(***)***-****}"
+    }
+  },
+  {
+    "id": "zarina-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://zarina.ru",
+    "headers": {
+      "Sec-Fetch-Dest": "empty",
+      "Sec-Fetch-Mode": "cors",
+      "Sec-Fetch-Site": "same-site",
+      "Priority": "u=0",
+      "Content-Type": "application/json",
+      "Origin": "https://zarina.ru",
+      "Referer": "https://zarina.ru/",
+      "Accept-Language": "ru-RU,ru;q=0.8,en-US;q=0.5,en;q=0.3",
+      "Sec-GPC": "1"
+    },
+    "data": {
+      "x-client-source": "web",
+      "authcode": "",
+      "lang": "ru",
+      "uber-trace-id": "00000000000000000000000000000000:0000000000000000:0:0",
+      "timezone": "Europe/Moscow",
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "my-prom-ua",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://my.prom.ua/_ips/getPow",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 (7**) ***-**-**}"
+    }
+  },
+  {
+    "id": "www-nskbl-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://www.nskbl.ru/",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 (7**) ***-**-**}"
+    }
+  },
+  {
+    "id": "registration-wbbankir-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://registration.wbbankir.ru/1",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7(***)***-****}"
+    }
+  },
+  {
+    "id": "valta-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://valta.ru",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7(***) ***-**-**}"
+    }
+  },
+  {
+    "id": "api-kazanexpress-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://api.kazanexpress.ru/api/signin/phone",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 *** *** ** **}"
+    }
+  },
+  {
+    "id": "mobile-podeli-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://mobile.podeli.ru/mobile_auth_sms/v4/send_sms",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 *** *** ** **}"
+    }
+  },
+  {
+    "id": "4lapy-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://4lapy.ru/ajax/confirmation/phone/send-code",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 *** *** ** **}"
+    }
+  },
+  {
+    "id": "id-skyeng-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://id.skyeng.ru/user-api/v1/auth/one-time-password/by-phone-to-login-or-confirm",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 *** *** ** **}"
+    }
+  },
+  {
+    "id": "zalog-ocenka-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://zalog-ocenka.ru/credit/order/?showAuth&sentPhone",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 *** ***-**-**}"
+    }
+  },
+  {
+    "id": "api-vrachi-online-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://api.vrachi-online.ru/api/v1/phone/code/send",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "chel-zhivika-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://chel.zhivika.ru/auth/sms",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "lk-mosmetro-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://lk.mosmetro.ru/auth/connect/otp",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "color16-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://color16.ru/auth/",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "british-bakery-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://british-bakery.ru/",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "xn-80adjkr6adm9b-xn-p1ai",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://xn--80adjkr6adm9b.xn--p1ai/api/v5/user/start-authorization",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "www-traektoria-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://www.traektoria.ru",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "zdesapteka-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://zdesapteka.ru/",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "findclone-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://findclone.ru/register",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "api-585zolotoy-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://api.585zolotoy.ru/api/sms/send_code/",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "semena-partner-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://semena-partner.ru/ajax/getPhoneCodeReg.php",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "rnr-com-ua",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://rnr.com.ua/sms/send",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "www-liqpay-ua",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://www.liqpay.ua/apiweb/login/start",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7(***) ***-**-**}"
+    }
+  },
+  {
+    "id": "sohorooms-ua",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://sohorooms.ua/index.php?route=account/register/sms",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7(***) ***-**-**}"
+    }
+  },
+  {
+    "id": "bi-ua",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://bi.ua/api/v1/accounts",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7(***) ***-**-**}"
+    }
+  },
+  {
+    "id": "registration-vodafone-ua",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://registration.vodafone.ua/api/v1/process/smsCode",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7(***) ***-**-**}"
+    }
+  },
+  {
+    "id": "www-nl-ua",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://www.nl.ua",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7(***) ***-**-**}"
+    }
+  },
+  {
+    "id": "verify-shinservice-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://verify.shinservice.ru/fc73df7f84",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "api-koleso-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://api.koleso.ru/api/header/callback",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "forms-favorit-motors-ru",
+    "type": "SMS",
+    "phone_codes": [
+      7
+    ],
+    "method": "POST",
+    "url": "https://forms.favorit-motors.ru/api/v1/send",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.6478.122 Mobile Safari/537.36"
+    },
+    "data": {
+      "phone": "{phone:+7 (***) ***-**-**}"
+    }
+  },
+  {
+    "id": "api-creditkasa-ua",
+    "type": "SMS",
+    "phone_codes": [
+      380
+    ],
+    "method": "GET",
+    "url": "https://api.creditkasa.ua/public/auth/sendAcceptanceCode?productGroup=PDL&phone={full_phone}&brandName=CreditKasa",
+    "headers": {
+      "accept": "application/json, text/plain, */*",
+      "accept-language": "ru,en;q=0.9,en-GB;q=0.8,en-US;q=0.7",
+      "origin": "https://creditkasa.com.ua",
+      "referer": "https://creditkasa.com.ua/",
+      "sec-ch-ua": "\"Google Chrome\";v=\"108\", \"Chromium\";v=\"108\", \"Not=A?Brand\";v=\"24\"",
+      "sec-ch-ua-mobile": "?0",
+      "sec-ch-ua-platform": "\"Windows\"",
+      "sec-fetch-dest": "empty",
+      "sec-fetch-mode": "cors",
+      "sec-fetch-site": "cross-site"
+    }
+  },
+  {
+    "id": "api-tengo-ua",
+    "type": "SMS",
+    "phone_codes": [
+      380
+    ],
+    "method": "POST",
+    "url": "https://api.tengo.ua/api/v1/user-register?language=uk",
+    "headers": {
+      "accept": "application/json, text/plain, */*",
+      "accept-language": "ru,en;q=0.9,en-GB;q=0.8,en-US;q=0.7",
+      "content-type": "application/json",
+      "device-identificator": "68b4f05d5595b97b76c7c28f8246f830_787882041.1686469655",
+      "network-connection-effective-type": "4g",
+      "origin": "https://tengo.ua",
+      "referer": "https://tengo.ua/",
+      "sec-ch-ua": "\"Google Chrome\";v=\"108\", \"Chromium\";v=\"108\", \"Not=A?Brand\";v=\"24\"",
+      "sec-ch-ua-mobile": "?0",
+      "sec-ch-ua-platform": "\"Windows\"",
+      "sec-fetch-dest": "empty",
+      "sec-fetch-mode": "cors",
+      "sec-fetch-site": "same-site"
+    },
+    "data": {
+      "{\"lastname\":\"\",\"name\":\"\",\"patronymic\":\"\",\"pesel\":\"\",\"mobile\":\" {full_phone}\",\"consents\":[{\"label\":\"Надаю ТОВ \\\"Мілоан\\\" свою <a href": "\\\"https://content.miloan.ua/uploads/elFinder/zgoda_pers_data-14092018.pdf\\\" target=\\\"_blank\\\">згоду на отримання, збереження та обробку моїх персональних даних</a>.\",\"value\":\"f5db295c-1802-4a35-a803-5cbff4038e89\",\"required\":true,\"checked\":true},{\"label\":\"Не заперечую щодо отримання інформаційних повідомлень про новини, пропозиції кредитних продуктів та послуг від ТОВ \\\"Мілоан\\\".\",\"value\":\"442868e1-32e3-47e6-8bc0-1f8a685bc262\",\"required\":false,\"checked\":false}],\"marketing\":{\"channel\":\"site\",\"externalId\":16864696541892,\"instrument\":\"direct\",\"subchannel\":\"tengo\"},\"detectedData\":{\"deviceId\":\"68b4f05d5595b97b76c7c28f8246f830_787882041.1686469655\",\"deviceTypeId\":\"desktop\",\"deviceModel\":\"windows\",\"hashComponents\":\"key=userAgent;value=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Safari/537.36;key=language;value=ru;key=screenResolution;value=864,1536;key=timezone;value=Europe/Moscow;\",\"screenResolution\":\"864,1536\",\"browser\":\"chrome 108.0.0.0\",\"webLanguage\":\"RU\",\"webCountry\":\"Europe/Moscow\"},\"curSum\":10000,\"curTerm\":15,\"promocode\":\"\"}"
+    }
+  },
+  {
+    "id": "ktc-ua",
+    "type": "SMS",
+    "phone_codes": [
+      380
+    ],
+    "method": "POST",
+    "url": "https://ktc.ua/aj",
+    "headers": {
+      "accept": "application/json, text/javascript, */*; q=0.01",
+      "accept-language": "ru,en;q=0.9,en-GB;q=0.8,en-US;q=0.7",
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      "origin": "https://ktc.ua",
+      "referer": "https://ktc.ua/",
+      "sec-ch-ua": "\"Google Chrome\";v=\"108\", \"Chromium\";v=\"108\", \"Not=A?Brand\";v=\"24\"",
+      "sec-ch-ua-mobile": "?0",
+      "sec-ch-ua-platform": "\"Windows\"",
+      "sec-fetch-dest": "empty",
+      "sec-fetch-mode": "cors",
+      "sec-fetch-site": "same-origin",
+      "x-requested-with": "XMLHttpRequest"
+    },
+    "data": {
+      "action": "users",
+      "to": "register",
+      "locale": "0",
+      "page": "/",
+      "another_computer": "0",
+      "phone": "0{phone}",
+      "password": "ty54ertthtr553453",
+      "name": "gergergerg gergerge ",
+      "email": "bayeyip588@runfons.com"
+    }
+  }
+]

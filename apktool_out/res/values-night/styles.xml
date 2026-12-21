@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AppCompat.DayNight" parent="@style/Theme.AppCompat" />
+    <style name="Theme.AppCompat.DayNight.DarkActionBar" parent="@style/Theme.AppCompat" />
+    <style name="Theme.AppCompat.DayNight.Dialog" parent="@style/Theme.AppCompat.Dialog" />
+    <style name="Theme.AppCompat.DayNight.Dialog.Alert" parent="@style/Theme.AppCompat.Dialog.Alert" />
+    <style name="Theme.AppCompat.DayNight.Dialog.MinWidth" parent="@style/Theme.AppCompat.Dialog.MinWidth" />
+    <style name="Theme.AppCompat.DayNight.DialogWhenLarge" parent="@style/Theme.AppCompat.DialogWhenLarge" />
+    <style name="Theme.AppCompat.DayNight.NoActionBar" parent="@style/Theme.AppCompat.NoActionBar" />
+    <style name="Theme.Bomber" parent="@style/Theme.Material3Expressive.DayNight.NoActionBar">
+        <item name="android:colorBackground">@color/md_theme_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="colorError">@color/md_theme_error</item>
+        <item name="colorErrorContainer">@color/md_theme_errorContainer</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorOnError">@color/md_theme_onError</item>
+        <item name="colorOnErrorContainer">@color/md_theme_onErrorContainer</item>
+        <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
+        <item name="colorOnPrimaryContainer">@color/md_theme_onPrimaryContainer</item>
+        <item name="colorOnPrimaryFixed">@color/md_theme_onPrimaryFixed</item>
+        <item name="colorOnPrimaryFixedVariant">@color/md_theme_onPrimaryFixedVariant</item>
+        <item name="colorOnSecondary">@color/md_theme_onSecondary</item>
+        <item name="colorOnSecondaryContainer">@color/md_theme_onSecondaryContainer</item>
+        <item name="colorOnSecondaryFixed">@color/md_theme_onSecondaryFixed</item>
+        <item name="colorOnSecondaryFixedVariant">@color/md_theme_onSecondaryFixedVariant</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceInverse">@color/md_theme_inverseOnSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOnTertiary">@color/md_theme_onTertiary</item>
+        <item name="colorOnTertiaryContainer">@color/md_theme_onTertiaryContainer</item>
+        <item name="colorOnTertiaryFixed">@color/md_theme_onTertiaryFixed</item>
+        <item name="colorOnTertiaryFixedVariant">@color/md_theme_onTertiaryFixedVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorOutlineVariant">@color/md_theme_outlineVariant</item>
+        <item name="colorPrimary">@color/md_theme_primary</item>
+        <item name="colorPrimaryContainer">@color/md_theme_primaryContainer</item>
+        <item name="colorPrimaryFixed">@color/md_theme_primaryFixed</item>
+        <item name="colorPrimaryFixedDim">@color/md_theme_primaryFixedDim</item>
+        <item name="colorPrimaryInverse">@color/md_theme_inversePrimary</item>
+        <item name="colorSecondary">@color/md_theme_secondary</item>
+        <item name="colorSecondaryContainer">@color/md_theme_secondaryContainer</item>
+        <item name="colorSecondaryFixed">@color/md_theme_secondaryFixed</item>
+        <item name="colorSecondaryFixedDim">@color/md_theme_secondaryFixedDim</item>
+        <item name="colorSurface">@color/md_theme_surface</item>
+        <item name="colorSurfaceBright">@color/md_theme_surfaceBright</item>
+        <item name="colorSurfaceContainer">@color/md_theme_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/md_theme_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/md_theme_surfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLow">@color/md_theme_surfaceContainerLow</item>
+        <item name="colorSurfaceContainerLowest">@color/md_theme_surfaceContainerLowest</item>
+        <item name="colorSurfaceDim">@color/md_theme_surfaceDim</item>
+        <item name="colorSurfaceInverse">@color/md_theme_inverseSurface</item>
+        <item name="colorSurfaceVariant">@color/md_theme_surfaceVariant</item>
+        <item name="colorTertiary">@color/md_theme_tertiary</item>
+        <item name="colorTertiaryContainer">@color/md_theme_tertiaryContainer</item>
+        <item name="colorTertiaryFixed">@color/md_theme_tertiaryFixed</item>
+        <item name="colorTertiaryFixedDim">@color/md_theme_tertiaryFixedDim</item>
+    </style>
+    <style name="Theme.Bomber.Blue" parent="@style/Theme.Bomber">
+        <item name="android:colorBackground">#111318</item>
+        <item name="colorError">#ffb4ab</item>
+        <item name="colorErrorContainer">#93000a</item>
+        <item name="colorOnBackground">#e2e2e9</item>
+        <item name="colorOnError">#690005</item>
+        <item name="colorOnErrorContainer">#ffdad6</item>
+        <item name="colorOnPrimary">#0a305f</item>
+        <item name="colorOnPrimaryContainer">#d6e3ff</item>
+        <item name="colorOnPrimaryFixed">#001b3e</item>
+        <item name="colorOnPrimaryFixedVariant">#284777</item>
+        <item name="colorOnSecondary">#283141</item>
+        <item name="colorOnSecondaryContainer">#dae2f9</item>
+        <item name="colorOnSecondaryFixed">#131c2b</item>
+        <item name="colorOnSecondaryFixedVariant">#3e4759</item>
+        <item name="colorOnSurface">#e2e2e9</item>
+        <item name="colorOnSurfaceInverse">#2e3036</item>
+        <item name="colorOnSurfaceVariant">#c4c6d0</item>
+        <item name="colorOnTertiary">#3f2844</item>
+        <item name="colorOnTertiaryContainer">#fad8fd</item>
+        <item name="colorOnTertiaryFixed">#28132e</item>
+        <item name="colorOnTertiaryFixedVariant">#573e5c</item>
+        <item name="colorOutline">#8e9099</item>
+        <item name="colorOutlineVariant">#44474e</item>
+        <item name="colorPrimary">#aac7ff</item>
+        <item name="colorPrimaryContainer">#284777</item>
+        <item name="colorPrimaryFixed">#d6e3ff</item>
+        <item name="colorPrimaryFixedDim">#aac7ff</item>
+        <item name="colorPrimaryInverse">#415f91</item>
+        <item name="colorSecondary">#bec6dc</item>
+        <item name="colorSecondaryContainer">#3e4759</item>
+        <item name="colorSecondaryFixed">#dae2f9</item>
+        <item name="colorSecondaryFixedDim">#bec6dc</item>
+        <item name="colorSurface">#111318</item>
+        <item name="colorSurfaceBright">#37393e</item>
+        <item name="colorSurfaceContainer">#1d2024</item>
+        <item name="colorSurfaceContainerHigh">#282a2f</item>
+        <item name="colorSurfaceContainerHighest">#33353a</item>
+        <item name="colorSurfaceContainerLow">#191c20</item>
+        <item name="colorSurfaceContainerLowest">#0c0e13</item>
+        <item name="colorSurfaceDim">#111318</item>
+        <item name="colorSurfaceInverse">#e2e2e9</item>
+        <item name="colorSurfaceVariant">#44474e</item>
+        <item name="colorTertiary">#ddbce0</item>
+        <item name="colorTertiaryContainer">#573e5c</item>
+        <item name="colorTertiaryFixed">#fad8fd</item>
+        <item name="colorTertiaryFixedDim">#ddbce0</item>
+    </style>
+    <style name="Theme.Bomber.Green" parent="@style/Theme.Bomber">
+        <item name="android:colorBackground">#12140e</item>
+        <item name="colorError">#ffb4ab</item>
+        <item name="colorErrorContainer">#93000a</item>
+        <item name="colorOnBackground">#e2e3d8</item>
+        <item name="colorOnError">#690005</item>
+        <item name="colorOnErrorContainer">#ffdad6</item>
+        <item name="colorOnPrimary">#1f3701</item>
+        <item name="colorOnPrimaryContainer">#cdeda3</item>
+        <item name="colorOnPrimaryFixed">#102000</item>
+        <item name="colorOnPrimaryFixedVariant">#354e16</item>
+        <item name="colorOnSecondary">#2a331e</item>
+        <item name="colorOnSecondaryContainer">#dce7c8</item>
+        <item name="colorOnSecondaryFixed">#151e0b</item>
+        <item name="colorOnSecondaryFixedVariant">#404a33</item>
+        <item name="colorOnSurface">#e2e3d8</item>
+        <item name="colorOnSurfaceInverse">#2f312a</item>
+        <item name="colorOnSurfaceVariant">#c5c8ba</item>
+        <item name="colorOnTertiary">#003735</item>
+        <item name="colorOnTertiaryContainer">#bcece7</item>
+        <item name="colorOnTertiaryFixed">#00201e</item>
+        <item name="colorOnTertiaryFixedVariant">#1f4e4b</item>
+        <item name="colorOutline">#8f9285</item>
+        <item name="colorOutlineVariant">#44483d</item>
+        <item name="colorPrimary">#b1d18a</item>
+        <item name="colorPrimaryContainer">#354e16</item>
+        <item name="colorPrimaryFixed">#cdeda3</item>
+        <item name="colorPrimaryFixedDim">#b1d18a</item>
+        <item name="colorPrimaryInverse">#4c662b</item>
+        <item name="colorSecondary">#bfcbad</item>
+        <item name="colorSecondaryContainer">#404a33</item>
+        <item name="colorSecondaryFixed">#dce7c8</item>
+        <item name="colorSecondaryFixedDim">#bfcbad</item>
+        <item name="colorSurface">#12140e</item>
+        <item name="colorSurfaceBright">#383a32</item>
+        <item name="colorSurfaceContainer">#1e201a</item>
+        <item name="colorSurfaceContainerHigh">#282b24</item>
+        <item name="colorSurfaceContainerHighest">#33362e</item>
+        <item name="colorSurfaceContainerLow">#1a1c16</item>
+        <item name="colorSurfaceContainerLowest">#0c0f09</item>
+        <item name="colorSurfaceDim">#12140e</item>
+        <item name="colorSurfaceInverse">#e2e3d8</item>
+        <item name="colorSurfaceVariant">#44483d</item>
+        <item name="colorTertiary">#a0d0cb</item>
+        <item name="colorTertiaryContainer">#1f4e4b</item>
+        <item name="colorTertiaryFixed">#bcece7</item>
+        <item name="colorTertiaryFixedDim">#a0d0cb</item>
+    </style>
+    <style name="Theme.Bomber.Red" parent="@style/Theme.Bomber">
+        <item name="android:colorBackground">#1a110f</item>
+        <item name="colorError">#ffb4ab</item>
+        <item name="colorErrorContainer">#93000a</item>
+        <item name="colorOnBackground">#f1dfda</item>
+        <item name="colorOnError">#690005</item>
+        <item name="colorOnErrorContainer">#ffdad6</item>
+        <item name="colorOnPrimary">#561f0f</item>
+        <item name="colorOnPrimaryContainer">#ffdbd1</item>
+        <item name="colorOnPrimaryFixed">#3a0b01</item>
+        <item name="colorOnPrimaryFixedVariant">#723523</item>
+        <item name="colorOnSecondary">#442a22</item>
+        <item name="colorOnSecondaryContainer">#ffdbd1</item>
+        <item name="colorOnSecondaryFixed">#2c150f</item>
+        <item name="colorOnSecondaryFixedVariant">#5d4037</item>
+        <item name="colorOnSurface">#f1dfda</item>
+        <item name="colorOnSurfaceInverse">#392e2b</item>
+        <item name="colorOnSurfaceVariant">#d8c2bc</item>
+        <item name="colorOnTertiary">#3b2f05</item>
+        <item name="colorOnTertiaryContainer">#f5e1a7</item>
+        <item name="colorOnTertiaryFixed">#231b00</item>
+        <item name="colorOnTertiaryFixedVariant">#534619</item>
+        <item name="colorOutline">#a08c87</item>
+        <item name="colorOutlineVariant">#53433f</item>
+        <item name="colorPrimary">#ffb5a0</item>
+        <item name="colorPrimaryContainer">#723523</item>
+        <item name="colorPrimaryFixed">#ffdbd1</item>
+        <item name="colorPrimaryFixedDim">#ffb5a0</item>
+        <item name="colorPrimaryInverse">#8f4c38</item>
+        <item name="colorSecondary">#e7bdb2</item>
+        <item name="colorSecondaryContainer">#5d4037</item>
+        <item name="colorSecondaryFixed">#ffdbd1</item>
+        <item name="colorSecondaryFixedDim">#e7bdb2</item>
+        <item name="colorSurface">#1a110f</item>
+        <item name="colorSurfaceBright">#423734</item>
+        <item name="colorSurfaceContainer">#271d1b</item>
+        <item name="colorSurfaceContainerHigh">#322825</item>
+        <item name="colorSurfaceContainerHighest">#3d322f</item>
+        <item name="colorSurfaceContainerLow">#231917</item>
+        <item name="colorSurfaceContainerLowest">#140c0a</item>
+        <item name="colorSurfaceDim">#1a110f</item>
+        <item name="colorSurfaceInverse">#f1dfda</item>
+        <item name="colorSurfaceVariant">#53433f</item>
+        <item name="colorTertiary">#d8c58d</item>
+        <item name="colorTertiaryContainer">#534619</item>
+        <item name="colorTertiaryFixed">#f5e1a7</item>
+        <item name="colorTertiaryFixedDim">#d8c58d</item>
+    </style>
+    <style name="Theme.Bomber.Yellow" parent="@style/Theme.Bomber">
+        <item name="android:colorBackground">#15130b</item>
+        <item name="colorError">#ffb4ab</item>
+        <item name="colorErrorContainer">#93000a</item>
+        <item name="colorOnBackground">#e8e2d4</item>
+        <item name="colorOnError">#690005</item>
+        <item name="colorOnErrorContainer">#ffdad6</item>
+        <item name="colorOnPrimary">#3a3000</item>
+        <item name="colorOnPrimaryContainer">#f8e287</item>
+        <item name="colorOnPrimaryFixed">#221b00</item>
+        <item name="colorOnPrimaryFixedVariant">#534600</item>
+        <item name="colorOnSecondary">#363016</item>
+        <item name="colorOnSecondaryContainer">#eee2bc</item>
+        <item name="colorOnSecondaryFixed">#211b04</item>
+        <item name="colorOnSecondaryFixedVariant">#4e472a</item>
+        <item name="colorOnSurface">#e8e2d4</item>
+        <item name="colorOnSurfaceInverse">#333027</item>
+        <item name="colorOnSurfaceVariant">#cdc6b4</item>
+        <item name="colorOnTertiary">#143723</item>
+        <item name="colorOnTertiaryContainer">#c5ecce</item>
+        <item name="colorOnTertiaryFixed">#00210f</item>
+        <item name="colorOnTertiaryFixedVariant">#2c4e38</item>
+        <item name="colorOutline">#969080</item>
+        <item name="colorOutlineVariant">#4b4739</item>
+        <item name="colorPrimary">#dbc66e</item>
+        <item name="colorPrimaryContainer">#534600</item>
+        <item name="colorPrimaryFixed">#f8e287</item>
+        <item name="colorPrimaryFixedDim">#dbc66e</item>
+        <item name="colorPrimaryInverse">#6d5e0f</item>
+        <item name="colorSecondary">#d1c6a1</item>
+        <item name="colorSecondaryContainer">#4e472a</item>
+        <item name="colorSecondaryFixed">#eee2bc</item>
+        <item name="colorSecondaryFixedDim">#d1c6a1</item>
+        <item name="colorSurface">#15130b</item>
+        <item name="colorSurfaceBright">#3c3930</item>
+        <item name="colorSurfaceContainer">#222017</item>
+        <item name="colorSurfaceContainerHigh">#2d2a21</item>
+        <item name="colorSurfaceContainerHighest">#38352b</item>
+        <item name="colorSurfaceContainerLow">#1e1b13</item>
+        <item name="colorSurfaceContainerLowest">#100e07</item>
+        <item name="colorSurfaceDim">#15130b</item>
+        <item name="colorSurfaceInverse">#e8e2d4</item>
+        <item name="colorSurfaceVariant">#4b4739</item>
+        <item name="colorTertiary">#a9d0b3</item>
+        <item name="colorTertiaryContainer">#2c4e38</item>
+        <item name="colorTertiaryFixed">#c5ecce</item>
+        <item name="colorTertiaryFixedDim">#a9d0b3</item>
+    </style>
+    <style name="Theme.Material3.DayNight" parent="@style/Theme.Material3.Dark" />
+    <style name="Theme.Material3.DayNight.BottomSheetDialog" parent="@style/Theme.Material3.Dark.BottomSheetDialog" />
+    <style name="Theme.Material3.DayNight.Dialog" parent="@style/Theme.Material3.Dark.Dialog" />
+    <style name="Theme.Material3.DayNight.Dialog.Alert" parent="@style/Theme.Material3.Dark.Dialog.Alert" />
+    <style name="Theme.Material3.DayNight.Dialog.Alert.FocusRings" parent="@style/Theme.Material3.Dark.Dialog.Alert.FocusRings" />
+    <style name="Theme.Material3.DayNight.Dialog.FocusRings" parent="@style/Theme.Material3.Dark.Dialog.FocusRings" />
+    <style name="Theme.Material3.DayNight.Dialog.MinWidth" parent="@style/Theme.Material3.Dark.Dialog.MinWidth" />
+    <style name="Theme.Material3.DayNight.Dialog.MinWidth.FocusRings" parent="@style/Theme.Material3.Dark.Dialog.MinWidth.FocusRings" />
+    <style name="Theme.Material3.DayNight.DialogWhenLarge" parent="@style/Theme.Material3.Dark.DialogWhenLarge" />
+    <style name="Theme.Material3.DayNight.FocusRings" parent="@style/Theme.Material3.Dark.FocusRings" />
+    <style name="Theme.Material3.DayNight.NoActionBar" parent="@style/Theme.Material3.Dark.NoActionBar" />
+    <style name="Theme.Material3.DayNight.NoActionBar.FocusRings" parent="@style/Theme.Material3.Dark.NoActionBar.FocusRings" />
+    <style name="Theme.Material3.DayNight.SideSheetDialog" parent="@style/Theme.Material3.Dark.SideSheetDialog" />
+    <style name="Theme.Material3.DynamicColors.DayNight" parent="@style/Theme.Material3.DynamicColors.Dark" />
+    <style name="Theme.Material3.DynamicColors.DayNight.FocusRings" parent="@style/Theme.Material3.DynamicColors.Dark.FocusRings" />
+    <style name="Theme.Material3.DynamicColors.DayNight.NoActionBar" parent="@style/Theme.Material3.DynamicColors.Dark.NoActionBar" />
+    <style name="Theme.Material3.DynamicColors.DayNight.NoActionBar.FocusRings" parent="@style/Theme.Material3.DynamicColors.Dark.NoActionBar.FocusRings" />
+    <style name="Theme.Material3Expressive.DayNight" parent="@style/Theme.Material3Expressive.Dark" />
+    <style name="Theme.Material3Expressive.DayNight.Dialog" parent="@style/Theme.Material3Expressive.Dark.Dialog" />
+    <style name="Theme.Material3Expressive.DayNight.Dialog.Alert" parent="@style/Theme.Material3Expressive.Dark.Dialog.Alert" />
+    <style name="Theme.Material3Expressive.DayNight.Dialog.Alert.FocusRings" parent="@style/Theme.Material3Expressive.Dark.Dialog.Alert.FocusRings" />
+    <style name="Theme.Material3Expressive.DayNight.Dialog.FocusRings" parent="@style/Theme.Material3Expressive.Dark.Dialog.FocusRings" />
+    <style name="Theme.Material3Expressive.DayNight.Dialog.MinWidth" parent="@style/Theme.Material3Expressive.Dark.Dialog.MinWidth" />
+    <style name="Theme.Material3Expressive.DayNight.Dialog.MinWidth.FocusRings" parent="@style/Theme.Material3Expressive.Dark.Dialog.MinWidth.FocusRings" />
+    <style name="Theme.Material3Expressive.DayNight.DialogWhenLarge" parent="@style/Theme.Material3Expressive.Dark.DialogWhenLarge" />
+    <style name="Theme.Material3Expressive.DayNight.FocusRings" parent="@style/Theme.Material3Expressive.Dark.FocusRings" />
+    <style name="Theme.Material3Expressive.DayNight.NoActionBar" parent="@style/Theme.Material3Expressive.Dark.NoActionBar" />
+    <style name="Theme.Material3Expressive.DayNight.NoActionBar.FocusRings" parent="@style/Theme.Material3Expressive.Dark.NoActionBar.FocusRings" />
+    <style name="Theme.Material3Expressive.DynamicColors.DayNight" parent="@style/Theme.Material3Expressive.DynamicColors.Dark" />
+    <style name="Theme.Material3Expressive.DynamicColors.DayNight.FocusRings" parent="@style/Theme.Material3Expressive.DynamicColors.Dark.FocusRings" />
+    <style name="Theme.Material3Expressive.DynamicColors.DayNight.NoActionBar" parent="@style/Theme.Material3Expressive.DynamicColors.Dark.NoActionBar" />
+    <style name="Theme.Material3Expressive.DynamicColors.DayNight.NoActionBar.FocusRings" parent="@style/Theme.Material3Expressive.DynamicColors.Dark.NoActionBar.FocusRings" />
+    <style name="Theme.MaterialComponents.DayNight" parent="@style/Theme.MaterialComponents" />
+    <style name="Theme.MaterialComponents.DayNight.BottomSheetDialog" parent="@style/Theme.MaterialComponents.BottomSheetDialog" />
+    <style name="Theme.MaterialComponents.DayNight.Bridge" parent="@style/Theme.MaterialComponents.Bridge" />
+    <style name="Theme.MaterialComponents.DayNight.DarkActionBar" parent="@style/Theme.MaterialComponents" />
+    <style name="Theme.MaterialComponents.DayNight.DarkActionBar.Bridge" parent="@style/Theme.MaterialComponents.Bridge" />
+    <style name="Theme.MaterialComponents.DayNight.DarkActionBar.FocusRings" parent="@style/Theme.MaterialComponents.FocusRings" />
+    <style name="Theme.MaterialComponents.DayNight.Dialog" parent="@style/Theme.MaterialComponents.Dialog" />
+    <style name="Theme.MaterialComponents.DayNight.Dialog.Alert" parent="@style/Theme.MaterialComponents.Dialog.Alert" />
+    <style name="Theme.MaterialComponents.DayNight.Dialog.Alert.Bridge" parent="@style/Theme.MaterialComponents.Dialog.Alert.Bridge" />
+    <style name="Theme.MaterialComponents.DayNight.Dialog.Alert.FocusRings" parent="@style/Theme.MaterialComponents.Dialog.Alert.FocusRings" />
+    <style name="Theme.MaterialComponents.DayNight.Dialog.Bridge" parent="@style/Theme.MaterialComponents.Dialog.Bridge" />
+    <style name="Theme.MaterialComponents.DayNight.Dialog.FixedSize" parent="@style/Theme.MaterialComponents.Dialog.FixedSize" />
+    <style name="Theme.MaterialComponents.DayNight.Dialog.FixedSize.Bridge" parent="@style/Theme.MaterialComponents.Dialog.FixedSize.Bridge" />
+    <style name="Theme.MaterialComponents.DayNight.Dialog.FixedSize.FocusRings" parent="@style/Theme.MaterialComponents.Dialog.FixedSize.FocusRings" />
+    <style name="Theme.MaterialComponents.DayNight.Dialog.FocusRings" parent="@style/Theme.MaterialComponents.Dialog.FocusRings" />
+    <style name="Theme.MaterialComponents.DayNight.Dialog.MinWidth" parent="@style/Theme.MaterialComponents.Dialog.MinWidth" />
+    <style name="Theme.MaterialComponents.DayNight.Dialog.MinWidth.Bridge" parent="@style/Theme.MaterialComponents.Dialog.MinWidth.Bridge" />
+    <style name="Theme.MaterialComponents.DayNight.Dialog.MinWidth.FocusRings" parent="@style/Theme.MaterialComponents.Dialog.MinWidth.FocusRings" />
+    <style name="Theme.MaterialComponents.DayNight.DialogWhenLarge" parent="@style/Theme.MaterialComponents.DialogWhenLarge" />
+    <style name="Theme.MaterialComponents.DayNight.FocusRings" parent="@style/Theme.MaterialComponents.FocusRings" />
+    <style name="Theme.MaterialComponents.DayNight.NoActionBar" parent="@style/Theme.MaterialComponents.NoActionBar" />
+    <style name="Theme.MaterialComponents.DayNight.NoActionBar.Bridge" parent="@style/Theme.MaterialComponents.NoActionBar.Bridge" />
+    <style name="Theme.MaterialComponents.DayNight.NoActionBar.FocusRings" parent="@style/Theme.MaterialComponents.NoActionBar.FocusRings" />
+    <style name="ThemeOverlay.AppCompat.DayNight" parent="@style/ThemeOverlay.AppCompat.Dark" />
+    <style name="ThemeOverlay.AppTheme.HighContrast" parent="@style/Theme.Material3.Dark.NoActionBar">
+        <item name="android:colorBackground">@color/md_theme_background_highContrast</item>
+        <item name="colorError">@color/md_theme_error_highContrast</item>
+        <item name="colorErrorContainer">@color/md_theme_errorContainer_highContrast</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground_highContrast</item>
+        <item name="colorOnError">@color/md_theme_onError_highContrast</item>
+        <item name="colorOnErrorContainer">@color/md_theme_onErrorContainer_highContrast</item>
+        <item name="colorOnPrimary">@color/md_theme_onPrimary_highContrast</item>
+        <item name="colorOnPrimaryContainer">@color/md_theme_onPrimaryContainer_highContrast</item>
+        <item name="colorOnPrimaryFixed">@color/md_theme_onPrimaryFixed_highContrast</item>
+        <item name="colorOnPrimaryFixedVariant">@color/md_theme_onPrimaryFixedVariant_highContrast</item>
+        <item name="colorOnSecondary">@color/md_theme_onSecondary_highContrast</item>
+        <item name="colorOnSecondaryContainer">@color/md_theme_onSecondaryContainer_highContrast</item>
+        <item name="colorOnSecondaryFixed">@color/md_theme_onSecondaryFixed_highContrast</item>
+        <item name="colorOnSecondaryFixedVariant">@color/md_theme_onSecondaryFixedVariant_highContrast</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface_highContrast</item>
+        <item name="colorOnSurfaceInverse">@color/md_theme_inverseOnSurface_highContrast</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant_highContrast</item>
+        <item name="colorOnTertiary">@color/md_theme_onTertiary_highContrast</item>
+        <item name="colorOnTertiaryContainer">@color/md_theme_onTertiaryContainer_highContrast</item>
+        <item name="colorOnTertiaryFixed">@color/md_theme_onTertiaryFixed_highContrast</item>
+        <item name="colorOnTertiaryFixedVariant">@color/md_theme_onTertiaryFixedVariant_highContrast</item>
+        <item name="colorOutline">@color/md_theme_outline_highContrast</item>
+        <item name="colorOutlineVariant">@color/md_theme_outlineVariant_highContrast</item>
+        <item name="colorPrimary">@color/md_theme_primary_highContrast</item>
+        <item name="colorPrimaryContainer">@color/md_theme_primaryContainer_highContrast</item>
+        <item name="colorPrimaryFixed">@color/md_theme_primaryFixed_highContrast</item>
+        <item name="colorPrimaryFixedDim">@color/md_theme_primaryFixedDim_highContrast</item>
+        <item name="colorPrimaryInverse">@color/md_theme_inversePrimary_highContrast</item>
+        <item name="colorSecondary">@color/md_theme_secondary_highContrast</item>
+        <item name="colorSecondaryContainer">@color/md_theme_secondaryContainer_highContrast</item>
+        <item name="colorSecondaryFixed">@color/md_theme_secondaryFixed_highContrast</item>
+        <item name="colorSecondaryFixedDim">@color/md_theme_secondaryFixedDim_highContrast</item>
+        <item name="colorSurface">@color/md_theme_surface_highContrast</item>
+        <item name="colorSurfaceBright">@color/md_theme_surfaceBright_highContrast</item>
+        <item name="colorSurfaceContainer">@color/md_theme_surfaceContainer_highContrast</item>
+        <item name="colorSurfaceContainerHigh">@color/md_theme_surfaceContainerHigh_highContrast</item>
+        <item name="colorSurfaceContainerHighest">@color/md_theme_surfaceContainerHighest_highContrast</item>
+        <item name="colorSurfaceContainerLow">@color/md_theme_surfaceContainerLow_highContrast</item>
+        <item name="colorSurfaceContainerLowest">@color/md_theme_surfaceContainerLowest_highContrast</item>
+        <item name="colorSurfaceDim">@color/md_theme_surfaceDim_highContrast</item>
+        <item name="colorSurfaceInverse">@color/md_theme_inverseSurface_highContrast</item>
+        <item name="colorSurfaceVariant">@color/md_theme_surfaceVariant_highContrast</item>
+        <item name="colorTertiary">@color/md_theme_tertiary_highContrast</item>
+        <item name="colorTertiaryContainer">@color/md_theme_tertiaryContainer_highContrast</item>
+        <item name="colorTertiaryFixed">@color/md_theme_tertiaryFixed_highContrast</item>
+        <item name="colorTertiaryFixedDim">@color/md_theme_tertiaryFixedDim_highContrast</item>
+    </style>
+    <style name="ThemeOverlay.AppTheme.MediumContrast" parent="@style/Theme.Material3.Dark.NoActionBar">
+        <item name="android:colorBackground">@color/md_theme_background_mediumContrast</item>
+        <item name="colorError">@color/md_theme_error_mediumContrast</item>
+        <item name="colorErrorContainer">@color/md_theme_errorContainer_mediumContrast</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground_mediumContrast</item>
+        <item name="colorOnError">@color/md_theme_onError_mediumContrast</item>
+        <item name="colorOnErrorContainer">@color/md_theme_onErrorContainer_mediumContrast</item>
+        <item name="colorOnPrimary">@color/md_theme_onPrimary_mediumContrast</item>
+        <item name="colorOnPrimaryContainer">@color/md_theme_onPrimaryContainer_mediumContrast</item>
+        <item name="colorOnPrimaryFixed">@color/md_theme_onPrimaryFixed_mediumContrast</item>
+        <item name="colorOnPrimaryFixedVariant">@color/md_theme_onPrimaryFixedVariant_mediumContrast</item>
+        <item name="colorOnSecondary">@color/md_theme_onSecondary_mediumContrast</item>
+        <item name="colorOnSecondaryContainer">@color/md_theme_onSecondaryContainer_mediumContrast</item>
+        <item name="colorOnSecondaryFixed">@color/md_theme_onSecondaryFixed_mediumContrast</item>
+        <item name="colorOnSecondaryFixedVariant">@color/md_theme_onSecondaryFixedVariant_mediumContrast</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface_mediumContrast</item>
+        <item name="colorOnSurfaceInverse">@color/md_theme_inverseOnSurface_mediumContrast</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant_mediumContrast</item>
+        <item name="colorOnTertiary">@color/md_theme_onTertiary_mediumContrast</item>
+        <item name="colorOnTertiaryContainer">@color/md_theme_onTertiaryContainer_mediumContrast</item>
+        <item name="colorOnTertiaryFixed">@color/md_theme_onTertiaryFixed_mediumContrast</item>
+        <item name="colorOnTertiaryFixedVariant">@color/md_theme_onTertiaryFixedVariant_mediumContrast</item>
+        <item name="colorOutline">@color/md_theme_outline_mediumContrast</item>
+        <item name="colorOutlineVariant">@color/md_theme_outlineVariant_mediumContrast</item>
+        <item name="colorPrimary">@color/md_theme_primary_mediumContrast</item>
+        <item name="colorPrimaryContainer">@color/md_theme_primaryContainer_mediumContrast</item>
+        <item name="colorPrimaryFixed">@color/md_theme_primaryFixed_mediumContrast</item>
+        <item name="colorPrimaryFixedDim">@color/md_theme_primaryFixedDim_mediumContrast</item>
+        <item name="colorPrimaryInverse">@color/md_theme_inversePrimary_mediumContrast</item>
+        <item name="colorSecondary">@color/md_theme_secondary_mediumContrast</item>
+        <item name="colorSecondaryContainer">@color/md_theme_secondaryContainer_mediumContrast</item>
+        <item name="colorSecondaryFixed">@color/md_theme_secondaryFixed_mediumContrast</item>
+        <item name="colorSecondaryFixedDim">@color/md_theme_secondaryFixedDim_mediumContrast</item>
+        <item name="colorSurface">@color/md_theme_surface_mediumContrast</item>
+        <item name="colorSurfaceBright">@color/md_theme_surfaceBright_mediumContrast</item>
+        <item name="colorSurfaceContainer">@color/md_theme_surfaceContainer_mediumContrast</item>
+        <item name="colorSurfaceContainerHigh">@color/md_theme_surfaceContainerHigh_mediumContrast</item>
+        <item name="colorSurfaceContainerHighest">@color/md_theme_surfaceContainerHighest_mediumContrast</item>
+        <item name="colorSurfaceContainerLow">@color/md_theme_surfaceContainerLow_mediumContrast</item>
+        <item name="colorSurfaceContainerLowest">@color/md_theme_surfaceContainerLowest_mediumContrast</item>
+        <item name="colorSurfaceDim">@color/md_theme_surfaceDim_mediumContrast</item>
+        <item name="colorSurfaceInverse">@color/md_theme_inverseSurface_mediumContrast</item>
+        <item name="colorSurfaceVariant">@color/md_theme_surfaceVariant_mediumContrast</item>
+        <item name="colorTertiary">@color/md_theme_tertiary_mediumContrast</item>
+        <item name="colorTertiaryContainer">@color/md_theme_tertiaryContainer_mediumContrast</item>
+        <item name="colorTertiaryFixed">@color/md_theme_tertiaryFixed_mediumContrast</item>
+        <item name="colorTertiaryFixedDim">@color/md_theme_tertiaryFixedDim_mediumContrast</item>
+    </style>
+    <style name="ThemeOverlay.Material3.DynamicColors.DayNight" parent="@style/ThemeOverlay.Material3.DynamicColors.Dark" />
+    <style name="ThemeOverlay.Material3Expressive.DynamicColors.DayNight" parent="@style/ThemeOverlay.Material3Expressive.DynamicColors.Dark" />
+    <style name="Widget.MaterialComponents.ActionBar.PrimarySurface" parent="@style/Widget.MaterialComponents.ActionBar.Surface" />
+    <style name="Widget.MaterialComponents.AppBarLayout.PrimarySurface" parent="@style/Widget.MaterialComponents.AppBarLayout.Surface" />
+    <style name="Widget.MaterialComponents.BottomAppBar.PrimarySurface" parent="@style/Widget.MaterialComponents.BottomAppBar" />
+    <style name="Widget.MaterialComponents.BottomNavigationView.PrimarySurface" parent="@style/Widget.MaterialComponents.BottomNavigationView" />
+    <style name="Widget.MaterialComponents.NavigationRailView.PrimarySurface" parent="@style/Widget.MaterialComponents.NavigationRailView" />
+    <style name="Widget.MaterialComponents.TabLayout.PrimarySurface" parent="@style/Widget.MaterialComponents.TabLayout" />
+    <style name="Widget.MaterialComponents.Toolbar.PrimarySurface" parent="@style/Widget.MaterialComponents.Toolbar.Surface" />
+</resources>

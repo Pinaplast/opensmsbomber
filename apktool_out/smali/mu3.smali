@@ -1,0 +1,335 @@
+.class public final Lmu3;
+.super Ldq3;
+.source "r8-map-id-5dc67087e8cb492345a23a4673ecb45d09ae465c5056b23d8aad3903c3e9a844"
+
+
+# instance fields
+.field public e:Lcj;
+
+.field public final f:I
+
+
+# direct methods
+.method public constructor <init>(Lcj;I)V
+    .locals 1
+
+    .line 1
+    const-string v0, "com.google.android.gms.common.internal.IGmsCallbacks"
+
+    .line 2
+    .line 3
+    invoke-direct {p0, v0}, Ldq3;-><init>(Ljava/lang/String;)V
+
+    .line 4
+    .line 5
+    .line 6
+    iput-object p1, p0, Lmu3;->e:Lcj;
+
+    .line 7
+    .line 8
+    iput p2, p0, Lmu3;->f:I
+
+    .line 9
+    .line 10
+    return-void
+.end method
+
+
+# virtual methods
+.method public final A(ILandroid/os/Parcel;Landroid/os/Parcel;)Z
+    .locals 7
+
+    .line 1
+    const/4 v0, 0x0
+
+    .line 2
+    const/4 v1, -0x1
+
+    .line 3
+    const-string v2, "onPostInitComplete can be called only once per call to getRemoteService"
+
+    .line 4
+    .line 5
+    const/4 v3, 0x1
+
+    .line 6
+    if-eq p1, v3, :cond_2
+
+    .line 7
+    .line 8
+    const/4 v4, 0x2
+
+    .line 9
+    if-eq p1, v4, :cond_1
+
+    .line 10
+    .line 11
+    const/4 v4, 0x3
+
+    .line 12
+    if-eq p1, v4, :cond_0
+
+    .line 13
+    .line 14
+    const/4 p0, 0x0
+
+    .line 15
+    return p0
+
+    .line 16
+    :cond_0
+    invoke-virtual {p2}, Landroid/os/Parcel;->readInt()I
+
+    .line 17
+    .line 18
+    .line 19
+    move-result p1
+
+    .line 20
+    invoke-virtual {p2}, Landroid/os/Parcel;->readStrongBinder()Landroid/os/IBinder;
+
+    .line 21
+    .line 22
+    .line 23
+    move-result-object v4
+
+    .line 24
+    sget-object v5, La24;->CREATOR:Landroid/os/Parcelable$Creator;
+
+    .line 25
+    .line 26
+    invoke-static {p2, v5}, Leu3;->a(Landroid/os/Parcel;Landroid/os/Parcelable$Creator;)Landroid/os/Parcelable;
+
+    .line 27
+    .line 28
+    .line 29
+    move-result-object v5
+
+    .line 30
+    check-cast v5, La24;
+
+    .line 31
+    .line 32
+    invoke-static {p2}, Leu3;->b(Landroid/os/Parcel;)V
+
+    .line 33
+    .line 34
+    .line 35
+    iget-object p2, p0, Lmu3;->e:Lcj;
+
+    .line 36
+    .line 37
+    const-string v6, "onPostInitCompleteWithConnectionInfo can be called only once per call togetRemoteService"
+
+    .line 38
+    .line 39
+    invoke-static {p2, v6}, Lra0;->k(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 40
+    .line 41
+    .line 42
+    invoke-static {v5}, Lra0;->j(Ljava/lang/Object;)V
+
+    .line 43
+    .line 44
+    .line 45
+    iput-object v5, p2, Lcj;->R:La24;
+
+    .line 46
+    .line 47
+    iget-object p2, v5, La24;->w:Landroid/os/Bundle;
+
+    .line 48
+    .line 49
+    iget-object v5, p0, Lmu3;->e:Lcj;
+
+    .line 50
+    .line 51
+    invoke-static {v5, v2}, Lra0;->k(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 52
+    .line 53
+    .line 54
+    iget-object v2, p0, Lmu3;->e:Lcj;
+
+    .line 55
+    .line 56
+    iget v5, p0, Lmu3;->f:I
+
+    .line 57
+    .line 58
+    invoke-virtual {v2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    .line 59
+    .line 60
+    .line 61
+    new-instance v6, Lwv3;
+
+    .line 62
+    .line 63
+    invoke-direct {v6, v2, p1, v4, p2}, Lwv3;-><init>(Lcj;ILandroid/os/IBinder;Landroid/os/Bundle;)V
+
+    .line 64
+    .line 65
+    .line 66
+    iget-object p1, v2, Lcj;->B:Lct3;
+
+    .line 67
+    .line 68
+    invoke-virtual {p1, v3, v5, v1, v6}, Landroid/os/Handler;->obtainMessage(IIILjava/lang/Object;)Landroid/os/Message;
+
+    .line 69
+    .line 70
+    .line 71
+    move-result-object p2
+
+    .line 72
+    invoke-virtual {p1, p2}, Landroid/os/Handler;->sendMessage(Landroid/os/Message;)Z
+
+    .line 73
+    .line 74
+    .line 75
+    iput-object v0, p0, Lmu3;->e:Lcj;
+
+    .line 76
+    .line 77
+    goto :goto_0
+
+    .line 78
+    :cond_1
+    invoke-virtual {p2}, Landroid/os/Parcel;->readInt()I
+
+    .line 79
+    .line 80
+    .line 81
+    sget-object p0, Landroid/os/Bundle;->CREATOR:Landroid/os/Parcelable$Creator;
+
+    .line 82
+    .line 83
+    invoke-static {p2, p0}, Leu3;->a(Landroid/os/Parcel;Landroid/os/Parcelable$Creator;)Landroid/os/Parcelable;
+
+    .line 84
+    .line 85
+    .line 86
+    move-result-object p0
+
+    .line 87
+    check-cast p0, Landroid/os/Bundle;
+
+    .line 88
+    .line 89
+    invoke-static {p2}, Leu3;->b(Landroid/os/Parcel;)V
+
+    .line 90
+    .line 91
+    .line 92
+    new-instance p0, Ljava/lang/Exception;
+
+    .line 93
+    .line 94
+    invoke-direct {p0}, Ljava/lang/Exception;-><init>()V
+
+    .line 95
+    .line 96
+    .line 97
+    goto :goto_0
+
+    .line 98
+    :cond_2
+    invoke-virtual {p2}, Landroid/os/Parcel;->readInt()I
+
+    .line 99
+    .line 100
+    .line 101
+    move-result p1
+
+    .line 102
+    invoke-virtual {p2}, Landroid/os/Parcel;->readStrongBinder()Landroid/os/IBinder;
+
+    .line 103
+    .line 104
+    .line 105
+    move-result-object v4
+
+    .line 106
+    sget-object v5, Landroid/os/Bundle;->CREATOR:Landroid/os/Parcelable$Creator;
+
+    .line 107
+    .line 108
+    invoke-static {p2, v5}, Leu3;->a(Landroid/os/Parcel;Landroid/os/Parcelable$Creator;)Landroid/os/Parcelable;
+
+    .line 109
+    .line 110
+    .line 111
+    move-result-object v5
+
+    .line 112
+    check-cast v5, Landroid/os/Bundle;
+
+    .line 113
+    .line 114
+    invoke-static {p2}, Leu3;->b(Landroid/os/Parcel;)V
+
+    .line 115
+    .line 116
+    .line 117
+    iget-object p2, p0, Lmu3;->e:Lcj;
+
+    .line 118
+    .line 119
+    invoke-static {p2, v2}, Lra0;->k(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 120
+    .line 121
+    .line 122
+    iget-object p2, p0, Lmu3;->e:Lcj;
+
+    .line 123
+    .line 124
+    iget v2, p0, Lmu3;->f:I
+
+    .line 125
+    .line 126
+    invoke-virtual {p2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    .line 127
+    .line 128
+    .line 129
+    new-instance v6, Lwv3;
+
+    .line 130
+    .line 131
+    invoke-direct {v6, p2, p1, v4, v5}, Lwv3;-><init>(Lcj;ILandroid/os/IBinder;Landroid/os/Bundle;)V
+
+    .line 132
+    .line 133
+    .line 134
+    iget-object p1, p2, Lcj;->B:Lct3;
+
+    .line 135
+    .line 136
+    invoke-virtual {p1, v3, v2, v1, v6}, Landroid/os/Handler;->obtainMessage(IIILjava/lang/Object;)Landroid/os/Message;
+
+    .line 137
+    .line 138
+    .line 139
+    move-result-object p2
+
+    .line 140
+    invoke-virtual {p1, p2}, Landroid/os/Handler;->sendMessage(Landroid/os/Message;)Z
+
+    .line 141
+    .line 142
+    .line 143
+    iput-object v0, p0, Lmu3;->e:Lcj;
+
+    .line 144
+    .line 145
+    :goto_0
+    invoke-virtual {p3}, Landroid/os/Parcel;->writeNoException()V
+
+    .line 146
+    .line 147
+    .line 148
+    return v3
+.end method

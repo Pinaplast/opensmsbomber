@@ -5,7 +5,7 @@
 [![Services](https://img.shields.io/badge/services-260%20live-brightgreen)](https://github.com/Pinaplast/bomber-services)
 [![Android](https://img.shields.io/badge/android-7.0%2B-blue)](https://github.com/Pinaplast/opensmsbomber/releases)
 
-Открытая сборка SMS-бомбера для Android:
+**OpenSMSBomber** — открытый SMS-бомбер для Android:
 без рекламы, без OTA-самоустановки, без телеметрии Firebase, с горячим обновлением списка сервисов.
 
 > **Только для образовательных целей и тестирования на собственном номере.**

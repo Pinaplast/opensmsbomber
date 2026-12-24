@@ -9,7 +9,7 @@
 
 ### Added
 - Горячее обновление списка через `Pinaplast/bomber-services`: GitHub raw, кэш в памяти и fallback на packaged `services.json`.
-- Telegram-спам: вырезаны 7 мёртвых ботов (`tbiz.pro`, `bot-t.com`, `combot.org`, `dedvpn.com`, `wizardvpn.app`, `botconsole.net`, `www.gate.io` — `deprecated`/`Bot domain invalid`) и добавлены 4 живых источника (23 → 20): `mipped.com` (bot 466141824), `testwidgetbot.herokuapp.com` (535136360), `console.bot4shop.com` (883734075) и прямая отправка на `my.telegram.org/auth/send_password`. Патч собран через jadx-разбор `o72`/`y63`/`x63`, скрипт — `patch_telegram_endpoints.py`, подробности — `docs/TG_ENDPOINTS.md`.
+- Telegram-спам: вырезаны 7 мёртвых ботов (`tbiz.pro`, `bot-t.com`, `combot.org`, `dedvpn.com`, `wizardvpn.app`, `botconsole.net`, `www.gate.io` — `deprecated`/`Bot domain invalid`) и добавлены 4 живых источника (23 → 20): `mipped.com` (bot 466141824), `testwidgetbot.herokuapp.com` (535136360), `console.bot4shop.com` (883734075) и прямая отправка на `my.telegram.org/auth/send_password`. Механика Telegram-ветки описана в `docs/TG_ENDPOINTS.md`, скрипт сборки списка — `patch_telegram_endpoints.py`.
 
 ### Fixed
 - Атака больше не прерывается целиком из-за исключения одного сервиса.

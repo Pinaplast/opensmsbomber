@@ -986,6 +986,13 @@
 .method private uiFind(Ljava/lang/String;)Landroid/view/View;
     .locals 3
     const/4 v0, 0x0
+    const-string v1, "ui_version_label"
+    invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v2
+    if-eqz v2, :cond_version
+    const v0, 0x7f09030b
+    goto/16 :goto_0
+    :cond_version
     const-string v1, "phone_code"
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
     move-result v2

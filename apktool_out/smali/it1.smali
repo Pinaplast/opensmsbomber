@@ -135,8 +135,6 @@
     .line 23
     .line 24
     :try_start_0
-    const-string v12, "SMSTEST"
-    invoke-static {v12, p0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
     invoke-static {v4, p0, v3}, Luy3;->h(Lc52;Ljava/lang/String;Lul2;)Lop1;
 
     .line 25

@@ -971,6 +971,46 @@
     .line 527
     move-result-object v0
 
+    # Telegram endpoints appended by tools/patch_telegram_endpoints.py
+    new-instance v2, Ljava/util/ArrayList;
+    invoke-direct {v2}, Ljava/util/ArrayList;-><init>()V
+    invoke-virtual {v2, v0}, Ljava/util/ArrayList;->addAll(Ljava/util/Collection;)Z
+    const/16 v7, 0x13
+    invoke-virtual {v2, v7}, Ljava/util/ArrayList;->remove(I)Ljava/lang/Object;
+    const/16 v7, 0xf
+    invoke-virtual {v2, v7}, Ljava/util/ArrayList;->remove(I)Ljava/lang/Object;
+    const/16 v7, 0xe
+    invoke-virtual {v2, v7}, Ljava/util/ArrayList;->remove(I)Ljava/lang/Object;
+    const/16 v7, 0xd
+    invoke-virtual {v2, v7}, Ljava/util/ArrayList;->remove(I)Ljava/lang/Object;
+    const/16 v7, 0x8
+    invoke-virtual {v2, v7}, Ljava/util/ArrayList;->remove(I)Ljava/lang/Object;
+    const/16 v7, 0x1
+    invoke-virtual {v2, v7}, Ljava/util/ArrayList;->remove(I)Ljava/lang/Object;
+    const/16 v7, 0x0
+    invoke-virtual {v2, v7}, Ljava/util/ArrayList;->remove(I)Ljava/lang/Object;
+    const-string v3, "https://mipped.com"
+    const-wide v4, 0x1bc8c280L
+    new-instance v6, Lx63;
+    invoke-direct {v6, v3, v4, v5}, Lx63;-><init>(Ljava/lang/String;J)V
+    invoke-virtual {v2, v6}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    const-string v3, "https://testwidgetbot.herokuapp.com"
+    const-wide v4, 0x1fe58868L
+    new-instance v6, Lx63;
+    invoke-direct {v6, v3, v4, v5}, Lx63;-><init>(Ljava/lang/String;J)V
+    invoke-virtual {v2, v6}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    const-string v3, "https://console.bot4shop.com"
+    const-wide v4, 0x34acb63bL
+    new-instance v6, Lx63;
+    invoke-direct {v6, v3, v4, v5}, Lx63;-><init>(Ljava/lang/String;J)V
+    invoke-virtual {v2, v6}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    const-string v3, "https://my.telegram.org/auth/send_password"
+    const-wide v4, 0x0L
+    new-instance v6, Lx63;
+    invoke-direct {v6, v3, v4, v5}, Lx63;-><init>(Ljava/lang/String;J)V
+    invoke-virtual {v2, v6}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    move-object v0, v2
+
     .line 528
     invoke-static {}, Lq14;->g()Lop1;
 

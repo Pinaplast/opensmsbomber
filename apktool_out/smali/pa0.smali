@@ -356,11 +356,6 @@
 
     move-result-object v0
 
-    const-string v200, "SMSTEST"
-
-    move-object/from16 v201, v0
-
-    invoke-static/range {v200 .. v201}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
 
 
     filled-new-array/range {v16 .. v16}, [I

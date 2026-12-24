@@ -1158,9 +1158,6 @@
     if-ltz v5, :hdr_bad
     goto :hdr_add
     :hdr_bad
-    const-string v6, "SMSTEST"
-    const-string v5, "skip bad header"
-    invoke-static {v6, v5}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
     goto :goto_2
     :hdr_add
 

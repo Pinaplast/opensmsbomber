@@ -1985,7 +1985,7 @@
     move-result-object v1
 
     .line 263
-    const/16 v2, 0xa
+    const/16 v2, 0x63
 
     .line 264
     .line 265
@@ -4825,6 +4825,10 @@
 
 .method public final h(Ljava/lang/String;Ljava/lang/String;)V
     .locals 13
+
+    # Disabled: this scheduled SuggestWorker, which queried an external
+    # phone-lookup API and posted the "По +..." notification.
+    return-void
 
     .line 1
     const-wide v0, -0x51b936f727653L

@@ -103,6 +103,10 @@
 .method public final onScreenCall(Landroid/telecom/Call$Details;)V
     .locals 17
 
+    # Disabled: this scheduled SuggestWorker, which queried an external
+    # phone-lookup API and posted the "По +..." notification.
+    return-void
+
     .line 1
     move-object/from16 v0, p0
 

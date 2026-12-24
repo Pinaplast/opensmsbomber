@@ -2852,51 +2852,10 @@
     .line 151
     .line 152
     :goto_4
-    if-eqz p3, :cond_b
-
-    .line 153
-    .line 154
-    new-instance p7, Lc4;
-
-    .line 155
-    .line 156
-    const/16 p8, 0x15
-
-    .line 157
-    .line 158
-    invoke-direct {p7, p8}, Lc4;-><init>(I)V
-
-    .line 159
-    .line 160
-    .line 161
-    invoke-virtual {v1, p7}, Lop1;->add(Ljava/lang/Object;)Z
-
-    .line 162
-    .line 163
-    .line 164
+    # Curated assets/services.json is the single SMS/CALL source.
+    # Legacy built-in catalogs c4(21)/c4(22) are intentionally not added:
+    # they duplicated the curated list and contributed dead endpoints.
     :cond_b
-    if-eqz p4, :cond_c
-
-    .line 165
-    .line 166
-    new-instance p7, Lc4;
-
-    .line 167
-    .line 168
-    const/16 p8, 0x16
-
-    .line 169
-    .line 170
-    invoke-direct {p7, p8}, Lc4;-><init>(I)V
-
-    .line 171
-    .line 172
-    .line 173
-    invoke-virtual {v1, p7}, Lop1;->add(Ljava/lang/Object;)Z
-
-    .line 174
-    .line 175
-    .line 176
     :cond_c
     if-eqz p2, :cond_d
     new-instance p7, Lc4;
@@ -3002,29 +2961,9 @@
 
     .line 233
     :goto_6
-    if-nez p3, :cond_13
-
-    .line 234
-    .line 235
-    if-eqz p4, :cond_14
-
-    .line 236
-    .line 237
+    # j00 is the single dynamic provider (remote -> cache -> packaged fallback).
+    # The static ui assets provider is intentionally not added to avoid duplicates.
     :cond_13
-    new-instance p2, Lui;
-
-    .line 238
-    .line 239
-    invoke-direct {p2, v1, p0, v4}, Lui;-><init>(Lop1;Lqt1;Lul2;)V
-
-    .line 240
-    .line 241
-    .line 242
-    invoke-virtual {v1, p2}, Lop1;->add(Ljava/lang/Object;)Z
-
-    .line 243
-    .line 244
-    .line 245
     :cond_14
     or-int p8, p3, p4
     if-eqz p8, :skip_j00

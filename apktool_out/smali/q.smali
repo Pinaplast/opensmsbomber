@@ -933,9 +933,6 @@
 
     .line 441
     .line 442
-    const-string v11, "SMSTEST"
-    const-string v10, "q work finished -> hide overlay"
-    invoke-static {v11, v10}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
     iput-object v3, p0, Lau1;->f:Ljava/util/UUID;
 
     .line 443
@@ -1080,8 +1077,6 @@
     invoke-virtual {v10, v8}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
     invoke-virtual {v10}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
     move-result-object v10
-    const-string v11, "SMSTEST"
-    invoke-static {v11, v10}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
 
     .line 513
     .line 514

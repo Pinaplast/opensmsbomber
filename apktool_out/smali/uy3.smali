@@ -1821,6 +1821,16 @@
     .line 96
     move-result-object p0
 
+    invoke-virtual {p0}, Ljava/lang/String;->length()I
+    move-result v0
+    const v1, 0x200000
+    if-gt v0, v1, :size_ok
+    sget-object p0, Lem0;->w:Lem0;
+    invoke-static {p0}, Lq14;->a(Ljava/util/List;)Lop1;
+    move-result-object p0
+    return-object p0
+    :size_ok
+
     .line 97
     iget-object v0, p1, Lza1;->b:Lq41;
 

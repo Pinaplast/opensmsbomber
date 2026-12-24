@@ -148,6 +148,10 @@
     .line 62
     :pswitch_0
     check-cast p1, Lym2;
+    iget-wide v2, p0, Lx63;->b:J
+    const-wide v4, 0x0L
+    cmp-long v6, v2, v4
+    if-eqz v6, :cond_tg_direct
 
     .line 63
     .line 64
@@ -186,6 +190,13 @@
     .line 83
     .line 84
     invoke-static {p1, v0, v2}, Let3;->F(Lym2;Ljava/lang/String;Lwx0;)V
+    goto :cond_tg_continue
+    :cond_tg_direct
+    const-string v0, "POST"
+    invoke-virtual {p1, v0}, Lym2;->d(Ljava/lang/String;)V
+    iget-object v0, p0, Lx63;->a:Ljava/lang/String;
+    iput-object v0, p1, Lym2;->f:Ljava/lang/String;
+    :cond_tg_continue
 
     .line 85
     .line 86

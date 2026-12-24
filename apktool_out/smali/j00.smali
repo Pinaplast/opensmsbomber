@@ -15,8 +15,84 @@
 
 .field public final synthetic z:Ljava/lang/Object;
 
+# static cache for remote services
+.field public static volatile sCached:Ljava/util/List;
+
+.field public static volatile sCacheAt:J
+
+.field public static volatile sRefreshing:Z
+
+.field public static volatile sLatch:Ljava/util/concurrent/CountDownLatch;
+
 
 # direct methods
+.method public static declared-synchronized putCache(Ljava/util/List;)V
+    .locals 2
+
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v0
+
+    sput-wide v0, Lj00;->sCacheAt:J
+
+    sput-object p0, Lj00;->sCached:Ljava/util/List;
+
+    return-void
+.end method
+
+.method public static declared-synchronized startRefresh(Lc52;Lqt1;Lul2;)V
+    .locals 4
+
+    sget-boolean v0, Lj00;->sRefreshing:Z
+
+    if-nez v0, :j00_start_done
+
+    const/4 v0, 0x1
+
+    sput-boolean v0, Lj00;->sRefreshing:Z
+
+    new-instance v0, Ljava/util/concurrent/CountDownLatch;
+
+    const/4 v1, 0x1
+
+    invoke-direct {v0, v1}, Ljava/util/concurrent/CountDownLatch;-><init>(I)V
+
+    sput-object v0, Lj00;->sLatch:Ljava/util/concurrent/CountDownLatch;
+
+    new-instance v0, Ljava/lang/Thread;
+
+    new-instance v1, Lcc/bomber/cache/ServicesRefresh;
+
+    invoke-direct {v1, p0, p1, p2}, Lcc/bomber/cache/ServicesRefresh;-><init>(Lc52;Lqt1;Lul2;)V
+
+    invoke-direct {v0, v1}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+
+    const/4 v1, 0x1
+
+    invoke-virtual {v0, v1}, Ljava/lang/Thread;->setDaemon(Z)V
+
+    invoke-virtual {v0}, Ljava/lang/Thread;->start()V
+
+    :j00_start_done
+    return-void
+.end method
+
+.method public static declared-synchronized doneRefresh()V
+    .locals 2
+
+    const/4 v0, 0x0
+
+    sput-boolean v0, Lj00;->sRefreshing:Z
+
+    sget-object v0, Lj00;->sLatch:Ljava/util/concurrent/CountDownLatch;
+
+    if-eqz v0, :j00_done_no_latch
+
+    invoke-virtual {v0}, Ljava/util/concurrent/CountDownLatch;->countDown()V
+
+    :j00_done_no_latch
+    return-void
+.end method
+
 .method public synthetic constructor <init>(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;I)V
     .locals 0
 
@@ -418,101 +494,53 @@
     .line 166
     :pswitch_1
     iget-object v1, v0, Lj00;->x:Ljava/lang/Object;
-
-    .line 167
-    .line 168
     check-cast v1, Lc52;
-
-    .line 169
-    .line 170
     iget-object v2, v0, Lj00;->y:Ljava/lang/Object;
-
-    .line 171
-    .line 172
     check-cast v2, Lqt1;
+    iget-object v3, v0, Lj00;->z:Ljava/lang/Object;
+    check-cast v3, Lul2;
 
-    .line 173
-    .line 174
-    iget-object v0, v0, Lj00;->z:Ljava/lang/Object;
+    # Fast path: return the last successfully fetched remote list.
+    sget-object v0, Lj00;->sCached:Ljava/util/List;
+    if-eqz v0, :j00_cold_start
 
-    .line 175
-    .line 176
-    check-cast v0, Lul2;
+    # Refresh in background when the cache is older than 5 minutes.
+    sget-wide v4, Lj00;->sCacheAt:J
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v6
+    sub-long/2addr v6, v4
+    const-wide/32 v4, 0x493e0
+    cmp-long v7, v6, v4
+    if-gtz v7, :j00_do_bg_refresh
+    goto :j00_ret_cached
 
-    .line 177
-    .line 178
-    :try_start_3
-    invoke-virtual {v2}, Lqt1;->g()Lv13;
+    :j00_do_bg_refresh
+    invoke-static {v1, v2, v3}, Lj00;->startRefresh(Lc52;Lqt1;Lul2;)V
 
-    .line 179
-    .line 180
-    .line 181
-    move-result-object v2
+    :j00_ret_cached
+    sget-object v0, Lj00;->sCached:Ljava/util/List;
+    if-eqz v0, :j00_cold_start
+    return-object v0
 
-    .line 182
-    iget-object v2, v2, Lv13;->e:Lzc;
+    # No memory cache yet: load remote in background, wait briefly, then use asset.
+    :j00_cold_start
+    invoke-static {v1, v2, v3}, Lj00;->startRefresh(Lc52;Lqt1;Lul2;)V
+    sget-object v4, Lj00;->sLatch:Ljava/util/concurrent/CountDownLatch;
+    if-eqz v4, :j00_asset_fallback
+    const-wide/32 v5, 0x4b0
+    sget-object v7, Ljava/util/concurrent/TimeUnit;->MILLISECONDS:Ljava/util/concurrent/TimeUnit;
+    invoke-virtual {v4, v5, v6, v7}, Ljava/util/concurrent/CountDownLatch;->await(JLjava/util/concurrent/TimeUnit;)Z
+    move-result v4
+    sget-object v0, Lj00;->sCached:Ljava/util/List;
+    if-eqz v0, :j00_asset_fallback
+    return-object v0
 
-    .line 183
-    .line 184
-    iget-object v2, v2, Lzc;->k:Ljava/lang/String;
-
-    .line 185
-    .line 186
-    invoke-static {v1, v2, v0}, Luy3;->h(Lc52;Ljava/lang/String;Lul2;)Lop1;
-
-    .line 187
-    .line 188
-    .line 189
+    :j00_asset_fallback
+    iget-object v4, v2, Lqt1;->a:Landroid/content/Context;
+    const-string v5, "services.json"
+    invoke-static {v4, v5, v3}, Luy3;->g(Landroid/content/Context;Ljava/lang/String;Lul2;)Ljava/util/List;
     move-result-object v0
-    :try_end_3
-    .catchall {:try_start_3 .. :try_end_3} :catchall_2
-
-    .line 190
-    goto :goto_3
-
-    .line 191
-    :catchall_2
-    move-exception v0
-
-    .line 192
-    new-instance v1, Lho2;
-
-    .line 193
-    .line 194
-    invoke-direct {v1, v0}, Lho2;-><init>(Ljava/lang/Throwable;)V
-
-    .line 195
-    .line 196
-    .line 197
-    move-object v0, v1
-
-    .line 198
-    :goto_3
-    invoke-static {v0}, Lt42;->a(Ljava/lang/Object;)Ljava/lang/Throwable;
-
-    .line 199
-    .line 200
-    .line 201
-    move-result-object v1
-
-    .line 202
-    if-nez v1, :cond_3
-
-    .line 203
-    .line 204
-    goto :goto_4
-
-    .line 205
-    :cond_3
-    sget-object v0, Lem0;->w:Lem0;
-
-    .line 206
-    .line 207
-    :goto_4
     check-cast v0, Ljava/util/List;
-
-    .line 208
-    .line 209
     return-object v0
 
     .line 210
@@ -2309,9 +2337,6 @@
     :catchall_4
     move-exception v0
 
-    const-string v14, "SMSTEST"
-    const-string v15, "j00catch"
-    invoke-static {v14, v15, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 
     .line 1105
     new-instance v2, Lho2;

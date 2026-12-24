@@ -46,7 +46,7 @@
     const/4 v2, 0x0
 
     .line 13
-    const/4 v3, 0x1
+    const/16 v3, 0x8
 
     .line 14
     invoke-direct {v0, v2, v1, v3}, Lnn;-><init>(ILjava/lang/String;I)V
@@ -77,7 +77,7 @@
     move-result-object v2
 
     .line 30
-    const/4 v4, 0x3
+    const/16 v4, 0x18
 
     .line 31
     invoke-direct {v1, v3, v2, v4}, Lnn;-><init>(ILjava/lang/String;I)V
@@ -111,7 +111,7 @@
     const/4 v5, 0x2
 
     .line 48
-    const/4 v6, 0x6
+    const/16 v6, 0x30
 
     .line 49
     invoke-direct {v2, v5, v3, v6}, Lnn;-><init>(ILjava/lang/String;I)V

@@ -4489,15 +4489,6 @@
     .line 244
     .line 245
     .line 246
-    new-instance v8, Ljava/lang/StringBuilder;
-    invoke-direct {v8}, Ljava/lang/StringBuilder;-><init>()V
-    const-string v9, "x3.b data="
-    invoke-virtual {v8, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-    invoke-virtual {v8, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
-    invoke-virtual {v8}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-    move-result-object v8
-    const-string v9, "SMSTEST"
-    invoke-static {v9, v8}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
     new-instance p1, Lb80;
 
     .line 247
@@ -5082,14 +5073,6 @@
 .method public f(Lyh2;Ljava/lang/Exception;)V
     .locals 2
 
-    const-string v0, "x3.f fail"
-    const-string v1, "SMSTEST"
-    invoke-static {v1, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
-
-    const-string v1, "SMSTEST"
-    invoke-virtual {p2}, Ljava/lang/Exception;->toString()Ljava/lang/String;
-    move-result-object v0
-    invoke-static {v1, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
 
     .line 1
     const-wide p1, -0x533766f727653L

@@ -2141,6 +2141,23 @@
     invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
     move-result-object v2
     invoke-direct {p0, v0, v2}, Lcc/bomber/ui/MainActivity;->uiSetText(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v0, "ui_version_label"
+    new-instance v1, Ljava/lang/StringBuilder;
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v2, "\u0412\u0415\u0420\u0421\u0418\u042f "
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p0}, Lcc/bomber/ui/MainActivity;->getPackageManager()Landroid/content/pm/PackageManager;
+    move-result-object v2
+    invoke-virtual {p0}, Lcc/bomber/ui/MainActivity;->getPackageName()Ljava/lang/String;
+    move-result-object v3
+    const/4 v4, 0x0
+    invoke-virtual {v2, v3, v4}, Landroid/content/pm/PackageManager;->getPackageInfo(Ljava/lang/String;I)Landroid/content/pm/PackageInfo;
+    move-result-object v2
+    iget-object v2, v2, Landroid/content/pm/PackageInfo;->versionName:Ljava/lang/String;
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v3
+    invoke-direct {p0, v0, v3}, Lcc/bomber/ui/MainActivity;->uiSetText(Ljava/lang/String;Ljava/lang/String;)V
     return-void
 .end method
 .method private uiRenderRecent(ILjava/lang/String;)V
@@ -3025,7 +3042,7 @@
     const/4 v0, 0x0
     return v0
     :cond_5
-    const/4 v0, 0x0
+    const/4 v0, 0x1
     return v0
 .end method
 .method private uiWriteBool(Lux2;IZ)V

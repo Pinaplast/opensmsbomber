@@ -3014,8 +3014,8 @@
     invoke-static {v9}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
     move-result v8
     :goto_2
-    if-le v8, v7, :cond_3
-    if-ge v8, v7, :cond_4
+    if-lt v8, v7, :cond_4
+    if-gt v8, v7, :cond_3
     add-int/lit8 v6, v6, 0x1
     goto :goto_0
     :cond_3
